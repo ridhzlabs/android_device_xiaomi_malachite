@@ -26,7 +26,7 @@ fi
 mkdir -p "$keys"
 subject='/CN=DerpFest malachite release/OU=ridhzlabs'
 
-for name in releasekey platform shared media networkstack verity otakey; do
+for name in releasekey platform shared media networkstack sdk_sandbox verity otakey; do
     if [ ! -f "$keys/$name.pk8" ] || [ ! -f "$keys/$name.x509.pem" ]; then
         # make_key's EXIT trap exits 1 even on success, so check the files.
         (cd "$keys" && printf '\n' | "$top/development/tools/make_key" \
