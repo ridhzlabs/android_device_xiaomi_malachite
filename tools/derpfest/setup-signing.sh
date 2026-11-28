@@ -28,7 +28,13 @@ subject='/CN=DerpFest malachite release/OU=ridhzlabs'
 
 for name in releasekey platform shared media networkstack verity otakey; do
     if [ ! -f "$keys/$name.pk8" ] || [ ! -f "$keys/$name.x509.pem" ]; then
-        (cd "$keys" && "$top/development/tools/make_key" "$name" "$subject")
+        # make_key's EXIT trap exits 1 even on success, so check the files.
+        (cd "$keys" && printf '\n' | "$top/development/tools/make_key" \
+            "$name" "$subject") || true
+    fi
+    if [ ! -f "$keys/$name.pk8" ] || [ ! -f "$keys/$name.x509.pem" ]; then
+        echo "Failed to generate $name" >&2
+        exit 1
     fi
 done
 
