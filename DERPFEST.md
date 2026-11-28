@@ -24,9 +24,39 @@ either makes `breakfast` unable to find the product.
 Before syncing, publish every change in your own forks. A build made from
 uncommitted or unpushed work is marked untraceable by the source snapshot.
 
+## Release signing
+
+Use the `user` variant for a release. It has no `su`, `ro.debuggable=0`,
+`ro.secure=1` and `ro.adb.secure=1`, so it is the right base for a build that
+must not expose root:
+
+```
+. build/envsetup.sh
+lunch lineage_malachite trunk_staging user
+mka bacon
+```
+
+DerpFest signs every APK and APEX with `vendor/lineage/signing/keys/releasekey`
+when that key is present and the variant is not `eng`, and wires
+`otakey.x509.pem` for the OTA. This branch additionally signs vbmeta, boot and
+the system/vendor hashtrees with `vendor/lineage/signing/keys/avb.pem` when it
+is present. Generate the whole key set once, before building:
+
+```
+bash device/xiaomi/malachite/tools/derpfest/setup-signing.sh
+```
+
+The private keys stay in `vendor/lineage/signing/keys`, are never committed,
+and must be kept for future OTA updates. Losing them means every later build
+has different signatures and cannot be flashed as an incremental update over
+the old one. If the keys are absent the build falls back to the AOSP test keys,
+so check that both files exist before claiming a release is signed.
+
 ## What this branch changes against lineage-24.0
 
 - `manifests/derpfest.xml`: local manifest for the DerpFest 17 tree.
+- `BoardConfig.mk`: AVB signing with the generated release key when present.
+- `tools/derpfest/setup-signing.sh`: generates the APK, APEX, OTA and AVB keys.
 - `DERPFEST.md`: this file.
 - `packages/apps/Settings` is overridden by
   `ridhzlabs/android_packages_apps_Settings`, branch `derpfest-17`. That fork
