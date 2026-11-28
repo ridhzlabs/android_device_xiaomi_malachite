@@ -87,7 +87,8 @@ are therefore not present here:
   libskia_skcms dependencies are sdk-only, so the vendor variant stops soong
   before ninja is generated, and no vendor module here uses libjxl.
 - frameworks/native is overridden for the libgui ABI fix the MediaTek blobs
-  need.
+  need. Our fork also carries the AC4 table OMX definitions that DerpFest's
+  libstagefright uses.
 
 If a full feature-parity build is wanted, cherry-pick the corresponding
 malachite-project `lineage-24.0` commits onto DerpFest's forks, then point the
