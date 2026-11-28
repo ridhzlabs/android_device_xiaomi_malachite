@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Local manifest for DerpFest 17 (Android 17) on malachite. DerpFest 17 is
+     built on the LineageOS 24.0 platform, so the malachite-project lineage-24.0
+     device, vendor and hardware trees are used as they are.
+
+     Set up the tree with:
+
+       repo init -u https://github.com/DerpFest-AOSP/android_manifest.git -b 17
+       mkdir -p .repo/local_manifests
+       cp device/xiaomi/malachite/manifests/derpfest.xml \
+          .repo/local_manifests/derpfest.xml
+       repo sync
+
+     then `breakfast lineage_malachite`.
+
+     What each fork changes:
+       device tree        this branch: DerpFest local manifest, product flags
+                          and the root eSIM toggle notes in DERPFEST.md
+       kernel and vendor  chara's release state, unmodified
+       hardware/mediatek  current LineageOS + chara's Codec2 AIDL service,
+                          memtrack hardening and MediaTek wpa_supplicant
+                          driver-command library
+       hardware/xiaomi    current LineageOS + chara's eUICC, mtdservice,
+                          fingerprint and sensor fixes
+       sepolicy_vndr      current LineageOS + chara's MT6878 labels
+       wpa_supplicant_8   current LineageOS + CONFIG_DISABLE_WPA_VERSION_3
+       frameworks/native  chara's libgui ABI fix, needed by the MediaTek blobs
+       Settings           DerpFest 17 + the MediaTek eSIM hardware toggle
+
+     DerpFest keeps its own frameworks/base, Telephony, Bluetooth, Wifi and
+     vendor/lineage projects. The malachite fixes that live in those projects
+     are not applied here; see DERPFEST.md for the exact list and the
+     consequences. Kernel sources are built separately; see
+     https://github.com/malachite-project/kernel_manifest-6.1.
+-->
+<manifest>
+  <remote name="ridhzlabs" fetch="https://github.com/ridhzlabs/" />
+  <remote name="malachite" fetch="https://github.com/malachite-project/" />
+
+  <!-- Device -->
+  <remove-project path="device/xiaomi/malachite" optional="true" />
+  <project path="device/xiaomi/malachite" name="android_device_xiaomi_malachite"
+           remote="ridhzlabs" revision="derpfest-17" />
+  <remove-project path="device/xiaomi/malachite-kernel" optional="true" />
+  <project path="device/xiaomi/malachite-kernel" name="android_device_xiaomi_malachite-kernel"
+           remote="malachite" revision="lineage-24.0" />
+  <remove-project path="vendor/xiaomi/malachite" optional="true" />
+  <project path="vendor/xiaomi/malachite" name="proprietary_vendor_xiaomi_malachite"
+           remote="malachite" revision="lineage-24.0" />
+
+  <!-- Android 17 device stack -->
+  <remove-project path="hardware/mediatek" optional="true" />
+  <project path="hardware/mediatek" name="android_hardware_mediatek"
+           remote="malachite" revision="lineage-24.0" />
+  <remove-project path="hardware/xiaomi" optional="true" />
+  <project path="hardware/xiaomi" name="android_hardware_xiaomi"
+           remote="malachite" revision="lineage-24.0" />
+  <remove-project path="device/mediatek/sepolicy_vndr" optional="true" />
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr"
+           remote="malachite" revision="lineage-24.0" />
+  <remove-project path="vendor/mediatek/ims" optional="true" />
+  <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims"
+           remote="malachite" revision="lineage-24.0" />
+  <remove-project path="external/wpa_supplicant_8" optional="true" />
+  <project path="external/wpa_supplicant_8" name="android_external_wpa_supplicant_8"
+           remote="malachite" revision="lineage-24.0" />
+
+  <!-- Framework overrides -->
+  <remove-project path="frameworks/native" optional="true" />
+  <project path="frameworks/native" name="android_frameworks_native"
+           remote="malachite" revision="lineage-24.0"
+           groups="pdk-cw-fs,pdk-fs,sysui-studio" />
+  <remove-project path="packages/apps/Settings" optional="true" />
+  <project path="packages/apps/Settings" name="android_packages_apps_Settings"
+           remote="ridhzlabs" revision="derpfest-17"
+           groups="pdk-fs,pdk-cw-tvc,sysui-studio" />
+
+  <!-- Additions -->
+  <project path="hardware/dolby" name="android_hardware_dolby"
+           remote="malachite" revision="lineage-24.0" />
+</manifest>
