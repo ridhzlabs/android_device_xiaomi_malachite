@@ -249,6 +249,16 @@ BOARD_AVB_VBMETA_VENDOR_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 4
 
+# Sign vbmeta, boot and every hashtree with the release key when one was
+# generated; the AOSP test key stays only for builds without a key set.
+DERPFEST_AVB_KEY := vendor/lineage/signing/keys/avb.pem
+ifneq (,$(wildcard $(DERPFEST_AVB_KEY)))
+BOARD_AVB_KEY_PATH := $(DERPFEST_AVB_KEY)
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := $(DERPFEST_AVB_KEY)
+BOARD_AVB_BOOT_KEY_PATH := $(DERPFEST_AVB_KEY)
+BOARD_AVB_VBMETA_VENDOR_KEY_PATH := $(DERPFEST_AVB_KEY)
+endif
+
 # Using sha256 for dm-verity partitions.
 BOARD_AVB_SYSTEM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 BOARD_AVB_SYSTEM_OTHER_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
