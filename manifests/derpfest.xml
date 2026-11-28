@@ -28,6 +28,8 @@
                           fingerprint and sensor fixes
        sepolicy_vndr      current LineageOS + chara's MT6878 labels
        wpa_supplicant_8   current LineageOS + CONFIG_DISABLE_WPA_VERSION_3
+       libjxl             DerpFest 17 without the vendor variant, whose libhwy
+                          and libskia_skcms dependencies have no vendor variant
        frameworks/native  chara's libgui ABI fix, needed by the MediaTek blobs
        Settings           DerpFest 17 + the MediaTek eSIM hardware toggle
 
@@ -68,6 +70,9 @@
   <remove-project path="external/wpa_supplicant_8" optional="true" />
   <project path="external/wpa_supplicant_8" name="android_external_wpa_supplicant_8"
            remote="malachite" revision="lineage-24.0" />
+  <remove-project path="external/libjxl" optional="true" />
+  <project path="external/libjxl" name="android_external_libjxl"
+           remote="ridhzlabs" revision="derpfest-17" />
 
   <!-- Framework overrides -->
   <remove-project path="frameworks/native" optional="true" />

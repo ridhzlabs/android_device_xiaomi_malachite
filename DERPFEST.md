@@ -83,6 +83,9 @@ are therefore not present here:
   stack are unaffected.
 - wpa_supplicant_8 is overridden because the WPA3 opt-out is needed by the
   MediaTek driver.
+- libjxl is overridden to drop its vendor variant. Its libhwy and
+  libskia_skcms dependencies are sdk-only, so the vendor variant stops soong
+  before ninja is generated, and no vendor module here uses libjxl.
 - frameworks/native is overridden for the libgui ABI fix the MediaTek blobs
   need.
 
