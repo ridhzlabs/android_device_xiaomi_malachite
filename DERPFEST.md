@@ -13,8 +13,8 @@ mkdir -p .repo/local_manifests
 cp device/xiaomi/malachite/manifests/derpfest.xml .repo/local_manifests/derpfest.xml
 repo sync
 bash device/xiaomi/malachite/tools/source-snapshot.sh
-breakfast lineage_malachite
-mka bacon
+lunch lineage_malachite cp2a user
+mka derp
 ```
 
 DerpFest keeps the `lineage_` product prefix, so the product makefile stays
@@ -32,8 +32,8 @@ must not expose root:
 
 ```
 . build/envsetup.sh
-lunch lineage_malachite trunk_staging user
-mka bacon
+lunch lineage_malachite cp2a user
+mka derp
 ```
 
 DerpFest signs every APK and APEX with `vendor/lineage/signing/keys/releasekey`

@@ -52,5 +52,5 @@ openssl rsa -in "$keys/avb.pem" -pubout 2>/dev/null |
 echo
 echo "Build with:"
 echo "  . build/envsetup.sh"
-echo "  lunch lineage_malachite trunk_staging user"
-echo "  mka bacon"
+echo "  lunch lineage_malachite cp2a user"
+echo "  mka derp"
