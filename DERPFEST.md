@@ -72,9 +72,9 @@ disable: service call vendor.mediatek.hardware.mtkradioex.modem.IMtkRadioExModem
          11 i32 193100 i32 2 s16 MIPC_SET_ESIM_STATE s16 0 i32 0
 ```
 
-The switch needs root: it runs `su -c <command>`. It stays unavailable when no
-`su` binary is present, refuses to switch while a call is active, and only
-records the new state after the command exits successfully. It talks to the
+The switch needs root: it runs `su -c <command>`. It is always visible and
+reports a missing `su` binary when tapped, refuses to switch while a call is
+active, and only records the new state after the command exits successfully. It talks to the
 same HAL instance and transaction that stock uses; it does not write EIDs,
 profiles or firmware and does not change boot or radio configuration, so it
 cannot leave the device unbootable. It can drop an active data session, which
