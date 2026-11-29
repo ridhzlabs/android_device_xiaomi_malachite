@@ -23,6 +23,11 @@ Skipped: `malachite: camera: preserve MiCamera vendor stream sizes` — it
 conflicts in `sepolicy/vendor/platform_app.te` because Android 16 uses a
 different app domain. Do not force it without reviewing both policies.
 
+`device/mediatek/sepolicy_vndr` is deliberately taken from LineageOS 23.2,
+not from FMIUI: the FMIUI `lineage-23.2` branch has been merged from 24.0 and
+uses Android 17 types (`platform_app_36`, `platform_app_all`) and neverallows
+that fail on Android 16.
+
 ## Product
 
 ```
@@ -58,6 +63,23 @@ bash device/xiaomi/malachite/scripts/build.sh
 
 Keep the server's build environment (`CUSTOM_NINJA_BIN`, RBE, ccache)
 unchanged. Do not start builds outside a persistent session.
+
+## Release build (2026-11-29)
+
+`lunch lineage_malachite-bp4a-user` + `mka bacon -j32` completed successfully
+(`EXIT=0`, 0 `FAILED:` actions). A fresh sync (not a copied Android 17 tree)
+was needed: mixed module-SDK state caused Soong failures.
+
+```
+Lunaris-AOSP-malachite-Community-3.13-GMS-2026112909.zip   3.1 GB
+SHA-256: 0ec418b598a22e49733f2fde902f6f5dfc26881e482751408e890c8a46ace506
+```
+
+Verified in the image: `ro.build.type=user`, `ro.build.tags=release-keys`,
+`ro.lunaris.maintainer=ridhzxlabs`, `ro.lunaris.package.type=GMS-Community`,
+`persist.sys.with_google_apps=true`. The OTA `otacert` fingerprint matches
+`vendor/lineage-priv/keys/releasekey.x509.pem`, and all 11 vbmeta images were
+made with `avb_releasekey.pem`.
 
 ## Not verified by this repository
 
