@@ -10,6 +10,12 @@ Device tree for an unofficial LineageOS 23.2 (Android 16) build for malachite.
 [malachite-project](https://github.com/malachite-project) fork. To base work on
 these trees, use `lineage-23.2`. `lineage-24.0` is the Android 17 test line.
 
+## Branch
+
+| Branch | ROM | Notes |
+| --- | --- | --- |
+| `lunaris-16.2` | Lunaris AOSP 3.13 (Android 16.2) | Our port from FMIUI `lunaris`, with selected fixes backported from `lineage-24.0`. See [LUNARIS.md](LUNARIS.md). |
+
 ## Building
 
 See [BUILDING.md](BUILDING.md) for building ROMs from these trees (forking, staying in
