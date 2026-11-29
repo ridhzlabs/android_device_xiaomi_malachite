@@ -19,7 +19,7 @@
   <remote name="nanerb" fetch="https://github.com/nanerb25" revision="lineage-23.2" />
   <remote name="malachite" fetch="https://github.com/malachite-project" revision="lineage-24.0" />
   <remote name="aosp16" fetch="https://android.googlesource.com"
-          revision="refs/tags/android-16.0.0_r4" />
+          revision="refs/heads/main" />
 
   <!-- Missing from the Lunaris 16.2 manifest but required by packages/modules/NeuralNetworks -->
   <project path="prebuilts/module_sdk/NeuralNetworks" name="platform/prebuilts/module_sdk/NeuralNetworks"
