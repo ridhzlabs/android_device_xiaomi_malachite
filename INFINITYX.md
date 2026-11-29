@@ -14,9 +14,17 @@ Done on this branch:
 - One private release-key set for APKs, APEXes, OTA, recovery and AVB.
 - Local manifest that keeps InfinityX's own sources and adds malachite's
   hardware/vendor/device projects.
+- Our own forks on branch `infinityx-4.2`, all based on InfinityX 17 (not on
+  another ROM's tree):
+  - `ridhzlabs/android_packages_apps_Settings`: eSIM switch bound to the
+    protected TeleService bridge (no `su`).
+  - `ridhzlabs/android_frameworks_native`: the libgui `BnProducerListener`
+    detach ABI fix the MediaTek blobs need.
+  - `ridhzlabs/android_external_libjxl`: drops the vendor variant.
 - Build and key-setup scripts.
 
-**Not verified:** no full source sync, no compile, no OTA, no device test.
+**Build status:** a full `user` build is being attempted on the Linux build
+host; see the release gates below. **Not verified:** no OTA, no device test.
 A device tree is not executable. "No bug, boots, all features safe" cannot be
 claimed from this repository alone; see the gates at the end. The inherited
 AVB and persistent-fstab findings in `bringup/SAFETY.md` are still open.
@@ -88,16 +96,19 @@ read-back. `manifests/infinityx.xml` brings in that Telephony fork, and the
 device overlays already set `config_mtk_euicc_slot_switch=true` in both
 Settings and TeleService.
 
-The remaining UI work is to add an explicit **Enable eSIM** switch to
-InfinityX's Settings SIM page that calls that bridge (enable/disable), rather
-than shelling out to `su`. The starting point is
-`patches/native-esim/0002-Settings-native-esim.patch` in this tree: it touches
-`AndroidManifest.xml`, `res/xml/network_provider_sims_list.xml`,
-`MobileNetworkListFragment.kt`, `MobileNetworkListScreen.kt`,
-`network/telephony/EsimSlotSelection.kt`,
-`network/telephony/SharedSimSlotDialogActivity.java` and
-`spa/network/SimsSection.kt`. InfinityX's Settings is a separate fork, so the
-patch must be rebased onto it and compiled — it is not applied here.
+The switch is implemented in our Settings fork, on InfinityX 17's own source:
+
+- `EsimHardwareTogglePreferenceController.java` binds to
+  `com.android.phone/.euicc.SharedSimSlotService` with a `Messenger`, sends
+  `MSG_READ` (1) / `MSG_SELECT` (2), and reads back `arg1` = state and
+  `arg2` = result. TeleService checks the caller's signature and
+  `MODIFY_PHONE_STATE` before writing the modem, so no root is involved.
+- `res/xml/mobile_network_settings.xml` shows the switch on Settings >
+  Network & internet > SIMs > &lt;carrier&gt; (the per-SIM page). The previous
+  DerpFest attempt put it in the same screen but shipped a Settings APK built
+  from a different branch, which is why it was absent on the device.
+- `res/values/esim_toggle_strings.xml` and `res/values/esim_slot.xml`
+  (default `false`; our device overlay turns it on).
 
 For a `userdebug` diagnostic build only, the raw service call remains useful
 to inspect the HAL. It is not part of the release ROM.
