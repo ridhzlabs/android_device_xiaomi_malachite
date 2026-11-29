@@ -53,6 +53,27 @@
   <project path="external/wpa_supplicant_8" name="android_external_wpa_supplicant_8"
            remote="malachite" />
 
+  <!-- libjxl: drop the vendor variant; its libhwy/libskia_skcms dependencies
+       are sdk-only and no vendor module here uses libjxl. -->
+  <remove-project path="external/libjxl" optional="true" />
+  <project path="external/libjxl" name="android_external_libjxl"
+           remote="ridhz-infinity" revision="infinityx-4.2" />
+
+  <!-- Frameworks: InfinityX 17 plus our own device fixes, on our own branch.
+       frameworks/native carries the libgui BnProducerListener detach ABI fix
+       that the MediaTek blobs need on Android 17. -->
+  <remove-project path="frameworks/native" optional="true" />
+  <project path="frameworks/native" name="android_frameworks_native"
+           remote="ridhz-infinity" revision="infinityx-4.2"
+           groups="pdk-cw-fs,pdk-fs,sysui-studio" />
+
+  <!-- Settings: InfinityX 17 plus the eSIM switch that talks to the protected
+       TeleService bridge. No root / su is used, so it works in user builds. -->
+  <remove-project path="packages/apps/Settings" optional="true" />
+  <project path="packages/apps/Settings" name="android_packages_apps_Settings"
+           remote="ridhz-infinity" revision="infinityx-4.2"
+           groups="pdk-fs,pdk-cw-tvc,sysui-studio" />
+
   <!-- TeleService: malachite's privileged native eSIM slot bridge.
        InfinityX does not fork Telephony, so this is a clean replacement. -->
   <remove-project path="packages/services/Telephony" optional="true" />
