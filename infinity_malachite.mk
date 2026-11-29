@@ -39,8 +39,9 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 
 # About phone fields documented in ProjectInfinity-X/manifest README.
+# ro.product.marketname comes from device/xiaomi/malachite/product.prop; a
+# make assignment with spaces would be split into multiple tokens.
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.product.marketname=Redmi Note 14 Pro 5G \
     ro.infinity.soc=MT6878 \
     ro.infinity.camera=200MP+8MP+2MP
 
