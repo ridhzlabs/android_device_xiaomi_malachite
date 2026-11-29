@@ -23,8 +23,30 @@ Done on this branch:
   - `ridhzlabs/android_external_libjxl`: drops the vendor variant.
 - Build and key-setup scripts.
 
-**Build status:** a full `user` build is being attempted on the Linux build
-host; see the release gates below. **Not verified:** no OTA, no device test.
+## Release build (2026-11-29)
+
+`lunch infinity_malachite-user` + `mka bacon -j32` completed successfully on
+the Linux build host (`EXIT=0`, 0 `FAILED:` actions). Source ID:
+`src-00bfb8f6b4c6`.
+
+```
+Project_Infinity-X-4.2-malachite-29.11.2026-GAPPS-UNOFFICIAL.zip
+SHA-256: e8c13e66b7979de552cac3a0ce8603ba0cf8298783a71994e18b9ad5d80288f3
+```
+
+Checked in the built image: `ro.build.type=user`, `ro.build.tags=release-keys`,
+`ro.infinity.version=4.2`, `ro.infinity.maintainer=ridhzxlabs`,
+`ro.malachite.source.id=src-00bfb8f6b4c6`. `Settings.apk` is signed with our
+`platform` key, `TeleService.apk` contains `SharedSimSlotService`, the Settings
+DEX contains `EsimHardwareTogglePreferenceController`, every vbmeta was made
+with `vendor/infinity-priv/keys/avb_releasekey.pem`, and the OTA `otacert`
+fingerprint equals `releasekey.x509.pem`. `check_keys.py` (run from the keys
+directory) reports 18 third-party prebuilt APKs signed by their own vendors;
+no platform APK is signed with an unknown key.
+
+**Not verified:** no flash or device test, so no claim about boot, camera,
+fingerprint, IMS or both SIM slots. Keep the private keys offline — every
+later OTA must use this same set.
 A device tree is not executable. "No bug, boots, all features safe" cannot be
 claimed from this repository alone; see the gates at the end. The inherited
 AVB and persistent-fstab findings in `bringup/SAFETY.md` are still open.
