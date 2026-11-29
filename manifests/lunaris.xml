@@ -39,10 +39,6 @@
   <remove-project path="hardware/xiaomi" optional="true" />
   <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="nanerb" />
 
-  <remove-project path="device/mediatek/sepolicy_vndr" optional="true" />
-  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr"
-           remote="fmiui" />
-
   <remove-project path="hardware/dolby" optional="true" />
   <project path="hardware/dolby" name="android_hardware_dolby" remote="fmiui" />
 
