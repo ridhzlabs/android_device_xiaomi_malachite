@@ -11,10 +11,11 @@ Device tree for an unofficial LineageOS 24.0 (Android 17) build for malachite.
 | `lineage-24.0` | LineageOS 24.0 (Android 17) | The main line, in this repository and in every other [malachite-project](https://github.com/malachite-project) fork. Base your work on it. |
 | `crdroid-17.0` | crDroid 13.0 (Android 17) | Kept level with `lineage-24.0`; see [CRDROID.md](https://github.com/malachite-project/android_device_xiaomi_malachite/blob/crdroid-17.0/CRDROID.md). |
 | `evolutionx-24.0` | Evolution X 12.3 (Android 17) | Kept level with `lineage-24.0`; see [EVOLUTION.md](https://github.com/malachite-project/android_device_xiaomi_malachite/blob/evolutionx-24.0/EVOLUTION.md). |
+| `infinityx-4.2` | InfinityX 4.2 (Android 17) | Our own port, based on `lineage-24.0`. See [INFINITYX.md](INFINITYX.md) for the product, signing, eSIM and port status. |
 
-Every fix on `lineage-24.0` also goes to both ROM branches: merged in the device,
-vendor and hardware repositories, cherry-picked onto each ROM's own framework forks.
-`lineage-23.2` (Android 16) is retired and no longer published;
+Every fix on `lineage-24.0` also goes to the other ROM branches: merged in the
+device, vendor and hardware repositories, cherry-picked onto each ROM's own
+framework forks. `lineage-23.2` (Android 16) is retired and no longer published;
 [bringup/LINEAGE-24.md](bringup/LINEAGE-24.md) lists what moving each fork to 24.0
 changed.
 
@@ -27,8 +28,9 @@ sync, source ID) and [AGENTS.md](AGENTS.md) for the working rules.
 LineageOS 24.0 checkout, copy it to `.repo/local_manifests/`, sync, then
 `breakfast malachite`. The comment at its top lists what each fork changes. The
 crDroid and Evolution X branches carry their own local manifests
-(`manifests/crdroid.xml`, `manifests/evolution.xml`) for those ROMs' sources.
-Kernel sources are built separately; see
+(`manifests/crdroid.xml`, `manifests/evolution.xml`) for those ROMs' sources, and
+this branch carries `manifests/infinityx.xml` for InfinityX 4.2. Kernel sources
+are built separately; see
 [kernel_manifest-6.1](https://github.com/malachite-project/kernel_manifest-6.1).
 
 ## Source ID
