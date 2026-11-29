@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 ridhzxlabs
+     SPDX-License-Identifier: Apache-2.0
+
+     Local manifest for Lunaris AOSP 3.13 (Android 16.2) on malachite.
+
+     Base:
+       repo init -u https://github.com/Lunaris-AOSP/android -b 16.2 with git-lfs
+     Copy this file to .repo/local_manifests/lunaris.xml before repo sync.
+
+     Device tree is our own branch, based on FMIUI's lunaris branch. Device
+     stack forks come from FMIUI / nanerb25 lineage-23.2. Framework, Settings
+     and Telephony stay on Lunaris's own 16.2 branches.
+-->
+<manifest>
+  <remote name="ridhz-lunaris" fetch="https://github.com/ridhzlabs" />
+  <remote name="fmiui" fetch="https://github.com/FMIUI" revision="lineage-23.2" />
+  <remote name="nanerb" fetch="https://github.com/nanerb25" revision="lineage-23.2" />
+  <remote name="malachite" fetch="https://github.com/malachite-project" revision="lineage-24.0" />
+
+  <!-- Device tree: our own branch -->
+  <remove-project path="device/xiaomi/malachite" optional="true" />
+  <project path="device/xiaomi/malachite" name="android_device_xiaomi_malachite"
+           remote="ridhz-lunaris" revision="lunaris-16.2" />
+
+  <!-- Device stack: lineage-23.2 forks that are still published -->
+  <remove-project path="device/xiaomi/malachite-kernel" optional="true" />
+  <project path="device/xiaomi/malachite-kernel" name="android_device_xiaomi_malachite-kernel"
+           remote="fmiui" />
+
+  <remove-project path="vendor/xiaomi/malachite" optional="true" />
+  <project path="vendor/xiaomi/malachite" name="proprietary_vendor_xiaomi_malachite"
+           remote="fmiui" />
+
+  <remove-project path="hardware/mediatek" optional="true" />
+  <project path="hardware/mediatek" name="android_hardware_mediatek" remote="fmiui" />
+
+  <remove-project path="hardware/xiaomi" optional="true" />
+  <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="nanerb" />
+
+  <remove-project path="device/mediatek/sepolicy_vndr" optional="true" />
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr"
+           remote="fmiui" />
+
+  <remove-project path="hardware/dolby" optional="true" />
+  <project path="hardware/dolby" name="android_hardware_dolby" remote="fmiui" />
+
+  <!-- IMS: only the lineage-24.0 fork is still published -->
+  <remove-project path="vendor/mediatek/ims" optional="true" />
+  <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="malachite" />
+</manifest>
