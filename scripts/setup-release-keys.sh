@@ -20,8 +20,13 @@ if [ ! -d "$KEYS_DIR" ]; then
 fi
 
 # Creates testkey/platform/shared/media/networkstack/releasekey + every
-# APEX override named in keys.mk, and regenerates Android.bp.
-( cd "$KEYS_DIR" && ./keys.sh )
+# APEX override named in keys.mk, and regenerates Android.bp. The template's
+# script can exit nonzero after writing all keys, so check the result here.
+( cd "$KEYS_DIR" && ./keys.sh ) || echo "keys.sh exited nonzero; verifying keys below"
+if [ ! -f "$KEYS_DIR/releasekey.pk8" ] || [ ! -f "$KEYS_DIR/Android.bp" ]; then
+    echo "Key generation failed" >&2
+    exit 1
+fi
 
 # Separate AVB key: avbtool wants a private RSA PEM, not a .pk8/.x509 pair.
 openssl genrsa -out "$KEYS_DIR/avb_releasekey.pem" 4096
