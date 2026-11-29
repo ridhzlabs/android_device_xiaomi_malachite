@@ -18,6 +18,12 @@
   <remote name="fmiui" fetch="https://github.com/FMIUI" revision="lineage-23.2" />
   <remote name="nanerb" fetch="https://github.com/nanerb25" revision="lineage-23.2" />
   <remote name="malachite" fetch="https://github.com/malachite-project" revision="lineage-24.0" />
+  <remote name="los" fetch="https://github.com/LineageOS" revision="lineage-23.2" />
+
+  <!-- Lunaris 16.2 does not include MediaTek vendor sepolicy; the Android 16
+       LineageOS policy has the correct neverallow set. -->
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr"
+           remote="los" />
 
   <!-- Device tree: our own branch -->
   <remove-project path="device/xiaomi/malachite" optional="true" />
