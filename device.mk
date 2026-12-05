@@ -404,6 +404,8 @@ PRODUCT_PACKAGES += \
     FrameworkResOverlayMalachite \
     Launcher3DeviceOverlay \
     SettingsResOverlayMalachite \
+    SettingsResOverlayMalachitePocoEA1 \
+    SettingsResOverlayMalachitePocoIA1 \
     TeleServiceResOverlayMalachite \
     TetheringConfigOverlay \
     SystemUIOverlayMalachite \

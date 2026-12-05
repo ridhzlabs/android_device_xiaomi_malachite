@@ -1,0 +1,20 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "SettingsResOverlayMalachitePocoEA1",
+    resource_dirs: ["res"],
+    manifest: "AndroidManifestPocoEA1.xml",
+
+    vendor: true,
+}
+
+runtime_resource_overlay {
+    name: "SettingsResOverlayMalachitePocoIA1",
+    resource_dirs: ["res"],
+    manifest: "AndroidManifestPocoIA1.xml",
+
+    vendor: true,
+}
