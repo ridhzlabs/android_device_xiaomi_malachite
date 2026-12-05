@@ -87,7 +87,9 @@ Found on the first Lunaris build on a Redmi device (board_id S99116IA1):
 
 - Identity: the Lunaris hero card showed POCO X7 from a hardcoded overlay
   string while the Device row showed Redmi Note 14 Pro 5G from
-  ro.product.marketname. The string now matches this product.
+  ro.product.marketname. The base overlay now defaults to the Redmi
+  name, and board-gated overlays (ro.boot.board_id S99016IA1 and
+  S99116EA1, priority 10) put POCO X7 back on POCO boards.
 - Camera: persist.vendor.camera.privapp.list was missing, so Camera2 vendor
   stream sizing had no allowlist. The property, its sepolicy type and the
   cameraserver/platform_app read rules are now present, adapted from
