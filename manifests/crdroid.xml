@@ -14,8 +14,9 @@
 -->
 <manifest>
   <remote name="malachite-project" fetch="https://github.com/malachite-project/" />
+  <remote name="ridhz" fetch="https://github.com/ridhzlabs/" />
   <remove-project path="device/xiaomi/malachite" optional="true" />
-  <project path="device/xiaomi/malachite" name="android_device_xiaomi_malachite" remote="malachite-project" revision="crdroid-17.0" />
+  <project path="device/xiaomi/malachite" name="android_device_xiaomi_malachite" remote="ridhz" revision="crdroid-17.0" />
   <remove-project path="device/xiaomi/malachite-kernel" optional="true" />
   <project path="device/xiaomi/malachite-kernel" name="android_device_xiaomi_malachite-kernel" remote="malachite-project" revision="crdroid-17.0" />
   <remove-project path="vendor/xiaomi/malachite" optional="true" />
