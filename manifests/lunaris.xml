@@ -48,6 +48,13 @@
   <remove-project path="hardware/dolby" optional="true" />
   <project path="hardware/dolby" name="android_hardware_dolby" remote="fmiui" />
 
+  <!-- Our wpa_supplicant_8 fork: carries the WPA version 3 opt-out that
+       device.mk already sets. The stock supplicant ignores that option and
+       SAE association is rejected by the MediaTek driver. -->
+  <remove-project path="external/wpa_supplicant_8" optional="true" />
+  <project path="external/wpa_supplicant_8" name="android_external_wpa_supplicant_8"
+           remote="ridhz-lunaris" revision="lunaris-16.2" />
+
   <!-- IMS: only the lineage-24.0 fork is still published -->
   <remove-project path="vendor/mediatek/ims" optional="true" />
   <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="malachite" />
