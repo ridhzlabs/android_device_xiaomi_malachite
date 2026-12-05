@@ -491,6 +491,12 @@ PRODUCT_PACKAGES += \
     android.hardware.usb-service.mediatek \
     android.hardware.usb.gadget-service.mediatek
 
+# Start in the mtp+adb composite. With the adb-only persistent default the
+# gadget is torn down and rebuilt when MTP is selected, which drops the MTP
+# endpoint (errno 108) while the host is still enumerating it.
+PRODUCT_PRODUCT_PROPERTIES += \
+    persist.sys.usb.config=mtp,adb
+
 # Our stock-derived init.mt6878.usb.rc (init/), not hardware/mediatek's common one.
 $(call soong_config_set_bool,mediatek_gadget,use_custom_usb_gadget_rc,true)
 
