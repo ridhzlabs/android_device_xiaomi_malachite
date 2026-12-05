@@ -81,6 +81,32 @@ Verified in the image: `ro.build.type=user`, `ro.build.tags=release-keys`,
 `vendor/lineage-priv/keys/releasekey.x509.pem`, and all 11 vbmeta images were
 made with `avb_releasekey.pem`.
 
+## Post-boot fixes (prepared, not yet built)
+
+Found on the first Lunaris build on a Redmi device (board_id S99116IA1):
+
+- Identity: the Lunaris hero card showed POCO X7 from a hardcoded overlay
+  string while the Device row showed Redmi Note 14 Pro 5G from
+  ro.product.marketname. The string now matches this product.
+- Camera: persist.vendor.camera.privapp.list was missing, so Camera2 vendor
+  stream sizing had no allowlist. The property, its sepolicy type and the
+  cameraserver/platform_app read rules are now present, adapted from
+  lineage-24.0 to Android 16 types. Verified on device: cameraserver ran but
+  media.camera never registered, so retest after flashing and capture a boot
+  log if it persists.
+- Wi-Fi: a WPA2/WPA3 transition AP rejected SAE association with status 16.
+  device.mk already set wifi_disable_wpa_version_3, but the manifest used the
+  stock supplicant which defines no such option. manifests/lunaris.xml now
+  points external/wpa_supplicant_8 at our fork branch lunaris-16.2
+  (supplicant commit 78ffb7d). Push that fork before syncing this branch.
+- USB: persist.sys.usb.config=adb made the gadget rebuild on every MTP
+  selection (MtpServer errno 108, host stuck on Connecting device). The
+  product now defaults to the mtp,adb composite. An existing /data persist
+  value still wins on a dirty flash.
+
+None of these has been compiled or flashed yet. Build and test on the phone
+before treating them as fixes.
+
 ## Not verified by this repository
 
 No device test is authorized here. Before release, check boot, camera,
