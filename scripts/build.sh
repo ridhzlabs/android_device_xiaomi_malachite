@@ -17,8 +17,8 @@ export WITH_GMS=false
 bash device/xiaomi/malachite/scripts/setup-release-keys.sh
 
 . build/envsetup.sh
-lunch lineage_malachite-user          # user, never userdebug
+lunch lineage_malachite-cp2a-user     # user, never userdebug
 
-mka bacon -j32
+mka bacon -j$(nproc)
 
 echo "Build finished. Remember to publish the repo revision list with the release."
