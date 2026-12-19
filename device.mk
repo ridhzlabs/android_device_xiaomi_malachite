@@ -416,6 +416,7 @@ PRODUCT_ENFORCE_RRO_TARGETS := *
 PRODUCT_PACKAGES += \
     FrameworkResOverlayMalachite \
     Launcher3DeviceOverlay \
+    SettingsProviderResOverlayMalachite \
     SettingsResOverlayMalachite \
     TeleServiceResOverlayMalachite \
     TetheringConfigOverlay \
