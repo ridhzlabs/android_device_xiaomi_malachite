@@ -13,6 +13,7 @@
      crDroid supplies its screenshot gestures and screenshot flash control.
 -->
 <manifest>
+  <remote name="fmiui" fetch="https://github.com/FMIUI/" />
   <remote name="malachite-project" fetch="https://github.com/malachite-project/" />
   <remote name="ridhz" fetch="https://github.com/ridhzlabs/" />
   <remove-project path="device/xiaomi/malachite" optional="true" />
@@ -44,4 +45,5 @@
   <remove-project path="packages/apps/Glimpse" optional="true" />
   <project path="packages/apps/Glimpse" name="android_packages_apps_Glimpse" remote="malachite-project" revision="crdroid-17.0" />
   <project path="hardware/dolby" name="android_hardware_dolby" remote="malachite-project" revision="crdroid-17.0" />
+  <project path="vendor/malachite-extras" name="vendor_malachite-extras" remote="fmiui" revision="main" />
 </manifest>
