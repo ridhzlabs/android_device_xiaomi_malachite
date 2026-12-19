@@ -2,7 +2,8 @@
 <!--
      Local manifest for PixelOS 17 on malachite. Copy to
      .repo/local_manifests/malachite.xml after
-     `repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs`.
+     `repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen`
+     with Git LFS enabled.
 
      PixelOS supplies the framework, Settings, Telephony, Bluetooth and
      wpa_supplicant projects, so this manifest only replaces the device,
