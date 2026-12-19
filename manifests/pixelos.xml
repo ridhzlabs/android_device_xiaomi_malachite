@@ -30,6 +30,5 @@
   <remove-project path="vendor/mediatek/ims" optional="true" />
   <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="malachite-project" revision="lineage-24.0" />
 
-  <project path="hardware/dolby" name="android_hardware_dolby" remote="malachite-project" revision="lineage-24.0" />
   <project path="vendor/malachite-extras" name="vendor_malachite-extras" remote="fmiui" revision="main" />
 </manifest>
