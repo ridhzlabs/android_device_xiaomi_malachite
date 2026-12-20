@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Fri, 18 Dec 2026 13:31:40 +0000
+Subject: [PATCH] SystemUI: open the flashlight strength dialog on long press
+ too
+
+On devices whose torch has strength levels, a tap on the flashlight
+tile opens the strength slider but a long press did nothing. Handle the
+long press the same way, as on stock HyperOS where holding a control
+center tile opens its detail.
+---
+ .../systemui/qs/tiles/FlashlightTileWithLevel.kt     |  2 ++
+ .../interactor/FlashlightTileUserActionInteractor.kt | 12 +++++++++++-
+ .../flashlight/ui/mapper/FlashlightTileMapper.kt     |  6 +++++-
+ 3 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/FlashlightTileWithLevel.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/FlashlightTileWithLevel.kt
+index d95090ffa..f82458ae3 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/FlashlightTileWithLevel.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/FlashlightTileWithLevel.kt
+@@ -148,6 +148,8 @@ constructor(
+             expandedAccessibilityClassName = tileState.expandedAccessibilityClassName
+             handlesSecondaryClick =
+                 tileState.supportedActions.contains(QSTileState.UserAction.TOGGLE_CLICK)
++            handlesLongClick =
++                tileState.supportedActions.contains(QSTileState.UserAction.LONG_CLICK)
+         }
+     }
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+index 4deca7eda..ef1be119a 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+@@ -76,7 +76,17 @@ constructor(
+                         flashlightInteractor.get().setEnabled(!data.enabled)
+                     }
+                 }
+-                is QSTileUserAction.LongClick -> {}
++                is QSTileUserAction.LongClick -> {
++                    // Holding the tile opens the strength slider too, as a tap does.
++                    if (
++                        FlashlightStrength.isEnabled &&
++                            !ActivityManager.isUserAMonkey() &&
++                            input.data is FlashlightModel.Available.Level
++                    ) {
++                        flashlightInteractor.get().setEnabled(true)
++                        flashlightDialogDelegate.get().showDialog(input.action.expandable)
++                    }
++                }
+             }
+         }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/ui/mapper/FlashlightTileMapper.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/ui/mapper/FlashlightTileMapper.kt
+index 77150168f..cd91a812b 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/ui/mapper/FlashlightTileMapper.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/ui/mapper/FlashlightTileMapper.kt
+@@ -106,7 +106,11 @@ constructor(
+         }
+         if (hasLevel) {
+             supportedActions =
+-                setOf(QSTileState.UserAction.CLICK, QSTileState.UserAction.TOGGLE_CLICK)
++                setOf(
++                    QSTileState.UserAction.CLICK,
++                    QSTileState.UserAction.TOGGLE_CLICK,
++                    QSTileState.UserAction.LONG_CLICK,
++                )
+             expandedAccessibilityClass = Button::class
+         } else {
+             supportedActions = setOf(QSTileState.UserAction.CLICK)
+-- 
+2.43.0
+

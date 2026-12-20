@@ -1,0 +1,51 @@
+From 587733075ca90095e0ddf33bd8c822a1944f7e9f Mon Sep 17 00:00:00 2001
+From: Noam <noamtu123@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 13:45:49 +0000
+Subject: [PATCH 2/2] hwui: FPSGO: stop for good after a refused swap tag
+
+A process that may open /proc/perfmgr/perf_ioctl but not issue
+FPSGO_SWAP_BUFFER, or a kernel that does not know the command, would
+fail the ioctl on every frame. Close the node after the first EACCES,
+EPERM (perf_ioctl's answer to an unknown command) or ENOTTY and stop.
+RenderThread is one thread per process, so the cached fd needs no lock.
+
+(cherry picked from commit e2a66efbb88a46867eb3fda3801fc29f286e56b6)
+---
+ libs/hwui/renderthread/CanvasContext.cpp | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/libs/hwui/renderthread/CanvasContext.cpp b/libs/hwui/renderthread/CanvasContext.cpp
+index 1b92fee5..f421448d 100644
+--- a/libs/hwui/renderthread/CanvasContext.cpp
++++ b/libs/hwui/renderthread/CanvasContext.cpp
+@@ -33,6 +33,7 @@
+ #include <ui/Fence.h>
+ 
+ #if defined(MTK_FPSGO) && defined(__ANDROID__)
++#include <errno.h>
+ #include <sys/ioctl.h>
+ #include <unistd.h>
+ #endif
+@@ -106,11 +107,17 @@ static void fpsgoNotifySwapBuffer() {
+         uint64_t identifier;
+     };
+     static_assert(sizeof(FpsgoPackage) == 40, "must match the kernel's _FPSGO_PACKAGE");
+-    static const int fd = open("/proc/perfmgr/perf_ioctl", O_RDONLY | O_CLOEXEC);
++    // Only RenderThreads call this, so the process-wide state needs no lock.
++    static int fd = open("/proc/perfmgr/perf_ioctl", O_RDONLY | O_CLOEXEC);
+     if (fd < 0) return;
+     FpsgoPackage package = {};
+     package.tid = static_cast<uint32_t>(gettid());
+-    ioctl(fd, _IOW('g', 14, FpsgoPackage), &package);
++    if (ioctl(fd, _IOW('g', 14, FpsgoPackage), &package) < 0 &&
++        (errno == EACCES || errno == EPERM || errno == ENOTTY)) {
++        // Refused for good (policy or an unknown command): stop trying.
++        close(fd);
++        fd = -1;
++    }
+ }
+ #endif
+ 
+-- 
+2.43.0
+

@@ -133,6 +133,11 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Recovery
 TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
+# Recovery takes these percentages of lcd-backlight/max_brightness, which says 20479
+# (Xiaomi's clone scale) while the panel takes levels up to 4095: 3 % is 614 (15 % of
+# the panel's range), 1 % (204) when the screen dims.
+TARGET_RECOVERY_UI_BRIGHTNESS_DIMMED := 1
+TARGET_RECOVERY_UI_BRIGHTNESS_NORMAL := 3
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/init/fstab.mt6878
 TARGET_USERIMAGES_USE_F2FS := true
 
@@ -147,6 +152,7 @@ BOOT_SECURITY_PATCH := 2026-02-01
 include device/mediatek/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public
 
 # vendor_boot image
 AB_OTA_PARTITIONS += \
@@ -261,3 +267,13 @@ BOARD_AVB_ODM_DLKM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 
 # Inherit the proprietary files
 include vendor/xiaomi/malachite/BoardConfigVendor.mk
+-include vendor/malachite-extras/BoardConfigExtras.mk
+
+# Android 17 core fixes for the malachite blobs (displayservice HIDL), re-applied on every build
+MALACHITE_CORE_PATCHED := $(shell bash device/xiaomi/malachite/patches/apply-core.sh)
+
+# Framework patches (TypeFx, Dolby Vision reporting), re-applied on every build
+MALACHITE_FW_PATCHED := $(shell bash device/xiaomi/malachite/patches/apply-frameworks.sh)
+ifneq ($(findstring malachite-patch-failed,$(MALACHITE_FW_PATCHED)),)
+$(error $(MALACHITE_FW_PATCHED). Refresh that patch for the synced source)
+endif

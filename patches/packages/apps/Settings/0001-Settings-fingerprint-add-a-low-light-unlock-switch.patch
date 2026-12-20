@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Fri, 18 Dec 2026 15:19:59 +0000
+Subject: [PATCH] Settings: fingerprint: add a low light unlock switch
+
+On UDFPS devices, show a "Low light fingerprint unlock" switch in
+the fingerprint unlock category. It is off by default and stores
+persist.sys.malachite.fp_lowlight, which the malachite fingerprint
+HAL reads before it lights the dimmer spot in the dark.
+---
+ res/values/malachite_strings.xml              | 10 ++++++++
+ res/xml/security_settings_fingerprint.xml     |  6 +++++
+ .../fingerprint/FingerprintSettings.java      | 25 +++++++++++++++++++
+ 3 files changed, 41 insertions(+)
+ create mode 100644 res/values/malachite_strings.xml
+
+diff --git a/res/values/malachite_strings.xml b/res/values/malachite_strings.xml
+new file mode 100644
+index 0000000..4d09b94
+--- /dev/null
++++ b/res/values/malachite_strings.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     SPDX-FileCopyrightText: 2026 The Shinkai Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<resources>
++    <!-- Fingerprint settings: low light unlock switch (malachite) -->
++    <string name="security_settings_low_light_unlock_udfps_title">Low light fingerprint unlock</string>
++    <string name="security_settings_low_light_unlock_udfps_description">Use a dimmer fingerprint light in the dark. Unlocking may be less reliable.</string>
++</resources>
+diff --git a/res/xml/security_settings_fingerprint.xml b/res/xml/security_settings_fingerprint.xml
+index 9652958..d12aade 100644
+--- a/res/xml/security_settings_fingerprint.xml
++++ b/res/xml/security_settings_fingerprint.xml
+@@ -81,6 +81,12 @@
+             settings:keywords="@string/security_settings_screen_off_unlock_udfps_keywords"
+             settings:controller="com.android.settings.biometrics.fingerprint.FingerprintSettingsScreenOffUnlockUdfpsPreferenceController"
+             settings:isPreferenceVisible="false"/>
++
++        <com.android.settingslib.RestrictedSwitchPreference
++            android:key="security_settings_low_light_unlock_udfps"
++            android:title="@string/security_settings_low_light_unlock_udfps_title"
++            android:summary="@string/security_settings_low_light_unlock_udfps_description"
++            settings:isPreferenceVisible="false"/>
+     </PreferenceCategory>
+ 
+     <PreferenceCategory
+diff --git a/src/com/android/settings/biometrics/fingerprint/FingerprintSettings.java b/src/com/android/settings/biometrics/fingerprint/FingerprintSettings.java
+index d0b908c..28951ff 100644
+--- a/src/com/android/settings/biometrics/fingerprint/FingerprintSettings.java
++++ b/src/com/android/settings/biometrics/fingerprint/FingerprintSettings.java
+@@ -52,6 +52,7 @@ import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
+ import android.os.Bundle;
+ import android.os.CancellationSignal;
+ import android.os.Handler;
++import android.os.SystemProperties;
+ import android.os.UserHandle;
+ import android.os.UserManager;
+ import android.text.InputFilter;
+@@ -291,6 +292,11 @@ public class FingerprintSettings extends SubSettings {
+         @VisibleForTesting
+         static final String KEY_SCREEN_OFF_FINGERPRINT_UNLOCK =
+                 "security_settings_screen_off_unlock_udfps";
++        private static final String KEY_LOW_LIGHT_FINGERPRINT_UNLOCK =
++                "security_settings_low_light_unlock_udfps";
++        // Read by the fingerprint HAL (device/xiaomi/malachite udfps); off when unset.
++        private static final String PROP_LOW_LIGHT_FINGERPRINT_UNLOCK =
++                "persist.sys.malachite.fp_lowlight";
+         private static final String KEY_FINGERPRINTS_ENROLLED_CATEGORY =
+                 "security_settings_fingerprints_enrolled";
+         @VisibleForTesting
+@@ -956,12 +962,31 @@ public class FingerprintSettings extends SubSettings {
+             } else if (screenOffUnlockUdfps() && isScreenOffUnlcokSupported()) {
+                 setupFingerprintUnlockCategoryPreferencesForScreenOffUnlock();
+             }
++            if (isUdfps()) {
++                setupLowLightUnlockPreference();
++            }
+             setupExtFingerprintPreferences();
+             if (mFingerprintUnlockCategoryPreferenceController != null) {
+                 updateFingerprintUnlockCategoryVisibility();
+             }
+         }
+ 
++        private void setupLowLightUnlockPreference() {
++            final TwoStatePreference preference =
++                    findPreference(KEY_LOW_LIGHT_FINGERPRINT_UNLOCK);
++            if (preference == null) {
++                return;
++            }
++            preference.setChecked(
++                    SystemProperties.getBoolean(PROP_LOW_LIGHT_FINGERPRINT_UNLOCK, false));
++            preference.setOnPreferenceChangeListener((pref, newValue) -> {
++                SystemProperties.set(PROP_LOW_LIGHT_FINGERPRINT_UNLOCK,
++                        Boolean.TRUE.equals(newValue) ? "true" : "false");
++                return true;
++            });
++            preference.setVisible(true);
++        }
++
+         private void updateFingerprintUnlockCategoryVisibility() {
+             if (mRequireScreenOnToAuthPreferenceController != null) {
+                 final int status =
+-- 
+2.43.0
+

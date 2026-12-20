@@ -1,0 +1,36 @@
+From 656cb0452a53b789e94ad0c3275aecec880a653b Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Sun, 20 Dec 2026 05:06:11 +0000
+Subject: [PATCH] SystemUI: doze: listen again to the UDFPS long-press sensor
+ at once
+
+The UDFPS long-press sensor is one-shot and was registered again only on
+the next doze state change. A press that did not change the doze state
+(a stray touch in a pocket, a press dropped while a pulse was pending or
+in a state that cannot pulse) left screen-off fingerprint unlock dead
+until the screen was turned on: with AOD off the fingerprint stopped
+working after a long time with the screen off. Re-register at once, as
+the long-press sensor does.
+---
+ .../SystemUI/src/com/android/systemui/doze/DozeSensors.java  | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java b/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java
+index e81d3c3e..dedd1c04 100644
+--- a/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java
++++ b/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java
+@@ -255,7 +255,10 @@ public class DozeSensors {
+                         false /* ignoresSetting */,
+                         dozeParameters.longPressUsesProx(),
+                         !dozeParameters.longPressNeedsProximityCheck() /* performsProxCheck */,
+-                        false /* immediatelyReRegister */,
++                        // One-shot sensor: listen again at once. Otherwise one press that did not
++                        // wake the screen (a stray touch in the pocket, a press while a pulse was
++                        // pending) left screen-off fingerprint dead until the screen was turned on.
++                        true /* immediatelyReRegister */,
+                         !screenOffUnlockUdfps() /* requiresAod */
+                 ),
+                 new PluginSensor(
+-- 
+2.43.0
+

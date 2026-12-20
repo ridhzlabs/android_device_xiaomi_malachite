@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Local manifest for POCO X7 (malachite) on Shinkai heptakaideka (Android 17).
+     Copy to .repo/local_manifests/malachite.xml, then repo sync. -->
+<manifest>
+  <remote name="fmiui" fetch="https://github.com/FMIUI/" />
+
+  <project path="device/xiaomi/malachite" name="android_device_xiaomi_malachite" remote="fmiui" revision="shinkai" />
+  <!-- kernel: FMIUI fork (30 Hz AOD panel modules + torch dimming) -->
+  <project path="device/xiaomi/malachite-kernel" name="android_device_xiaomi_malachite-kernel" remote="fmiui" revision="lineage-24.0" />
+  <!-- haptics: FMIUI fork of LineageOS QTI vibrator HAL (max_ram_effect, click_ram_effect) -->
+  <remove-project path="vendor/qcom/opensource/vibrator" optional="true" />
+  <project path="vendor/qcom/opensource/vibrator" name="android_vendor_qcom_opensource_vibrator" remote="fmiui" revision="lineage-24.0" />
+  <project path="vendor/xiaomi/malachite" name="proprietary_vendor_xiaomi_malachite" remote="fmiui" revision="shinkai" />
+  <project path="vendor/malachite-extras" name="vendor_malachite-extras" remote="fmiui" revision="main" />
+
+  <remove-project path="hardware/mediatek" optional="true" />
+  <project path="hardware/mediatek" name="android_hardware_mediatek" remote="fmiui" revision="lineage-24.0" />
+  <remove-project path="hardware/xiaomi" optional="true" />
+  <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="fmiui" revision="lineage-24.0" />
+  <remove-project path="device/mediatek/sepolicy_vndr" optional="true" />
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr" remote="fmiui" revision="lineage-24.0" />
+  <remove-project path="vendor/mediatek/ims" optional="true" />
+  <project path="vendor/mediatek/ims" name="android_vendor_mediatek_ims" remote="fmiui" revision="lineage-24.0" />
+  <project path="hardware/dolby" name="android_hardware_dolby" remote="fmiui" revision="lineage-24.0" />
+  <remove-project path="packages/apps/DolbyAtmos" />
+</manifest>

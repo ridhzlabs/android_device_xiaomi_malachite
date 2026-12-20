@@ -1,0 +1,101 @@
+From 5aa837e5123cb72f8f610e0da4334db245e59396 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Sat, 19 Dec 2026 13:36:08 +0000
+Subject: [PATCH] Settings: battery: add a boost charging switch
+
+Show HyperOS's "Boost charging speed" in Battery (malachite only:
+this patch is applied by its device tree). It is off by default and
+stores persist.sys.malachite.boost_charge, which the device applies to
+the charger driver (low battery fast charge).
+---
+ res/values/malachite_strings.xml              |  4 ++
+ res/xml/power_usage_summary.xml               |  6 +++
+ .../BoostChargingPreferenceController.java    | 46 +++++++++++++++++++
+ 3 files changed, 56 insertions(+)
+ create mode 100644 src/com/android/settings/fuelgauge/BoostChargingPreferenceController.java
+
+diff --git a/res/values/malachite_strings.xml b/res/values/malachite_strings.xml
+index 4d09b94..d9f1ee5 100644
+--- a/res/values/malachite_strings.xml
++++ b/res/values/malachite_strings.xml
+@@ -7,4 +7,8 @@
+     <!-- Fingerprint settings: low light unlock switch (malachite) -->
+     <string name="security_settings_low_light_unlock_udfps_title">Low light fingerprint unlock</string>
+     <string name="security_settings_low_light_unlock_udfps_description">Use a dimmer fingerprint light in the dark. Unlocking may be less reliable.</string>
++
++    <!-- Battery settings: boost charging switch (malachite) -->
++    <string name="malachite_boost_charging_title">Boost charging</string>
++    <string name="malachite_boost_charging_summary">Charges faster, most at low battery. The phone may get warm.</string>
+ </resources>
+diff --git a/res/xml/power_usage_summary.xml b/res/xml/power_usage_summary.xml
+index 4cbfbef..08e310b 100644
+--- a/res/xml/power_usage_summary.xml
++++ b/res/xml/power_usage_summary.xml
+@@ -99,6 +99,12 @@
+         android:title="@*android:string/charging_speed"
+         settings:controller="com.android.settings.fuelgauge.ChargingSpeedPreferenceController" />
+ 
++    <SwitchPreferenceCompat
++        android:key="malachite_boost_charging"
++        android:title="@string/malachite_boost_charging_title"
++        android:summary="@string/malachite_boost_charging_summary"
++        settings:controller="com.android.settings.fuelgauge.BoostChargingPreferenceController" />
++
+     <com.android.settingslib.widget.FooterPreference
+         android:key="power_usage_footer"
+         android:title="@string/battery_footer_summary"
+diff --git a/src/com/android/settings/fuelgauge/BoostChargingPreferenceController.java b/src/com/android/settings/fuelgauge/BoostChargingPreferenceController.java
+new file mode 100644
+index 0000000..ed8f198
+--- /dev/null
++++ b/src/com/android/settings/fuelgauge/BoostChargingPreferenceController.java
+@@ -0,0 +1,46 @@
++/*
++ * SPDX-FileCopyrightText: 2026 The Shinkai Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.settings.fuelgauge;
++
++import android.content.Context;
++import android.os.SystemProperties;
++
++import com.android.settings.R;
++import com.android.settings.core.TogglePreferenceController;
++
++/**
++ * HyperOS's "Boost charging speed": the charger driver's low battery fast charge
++ * (smart_chg). The device's init applies persist.sys.malachite.boost_charge.
++ */
++public class BoostChargingPreferenceController extends TogglePreferenceController {
++
++    private static final String PROP_BOOST_CHARGE = "persist.sys.malachite.boost_charge";
++
++    public BoostChargingPreferenceController(Context context, String key) {
++        super(context, key);
++    }
++
++    @Override
++    public int getAvailabilityStatus() {
++        return AVAILABLE;
++    }
++
++    @Override
++    public boolean isChecked() {
++        return SystemProperties.getBoolean(PROP_BOOST_CHARGE, false);
++    }
++
++    @Override
++    public boolean setChecked(boolean isChecked) {
++        SystemProperties.set(PROP_BOOST_CHARGE, isChecked ? "true" : "false");
++        return true;
++    }
++
++    @Override
++    public int getSliceHighlightMenuRes() {
++        return R.string.menu_key_battery;
++    }
++}
+-- 
+2.43.0
+

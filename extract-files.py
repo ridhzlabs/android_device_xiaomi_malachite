@@ -38,6 +38,7 @@ from blob_fixups_camera import (
 namespace_imports = [
     'device/xiaomi/malachite',
     'hardware/mediatek',
+    'hardware/mediatek/libaedv',
     'hardware/xiaomi',
 ]
 
@@ -236,7 +237,8 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libcodec2_hidl_shim.so'),
 
     ('vendor/lib64/c2.dolby.hevc.dec.so', 'vendor/lib64/c2.dolby.hevc.sec.dec.so'): blob_fixup()
-        .add_needed('libcodec2_shim.so'),
+        .add_needed('libcodec2_shim.so')
+        .call(blob_fixup_graphic_buffer_size),
 
     'vendor/lib64/libcodec2_fsr.so': blob_fixup()
         .call(blob_fixup_graphic_buffer_size)
@@ -257,13 +259,6 @@ blob_fixups: blob_fixups_user_type = {
 
     'vendor/bin/mnld': blob_fixup()
         .replace_needed('libmnl.so', 'libmnl_mtk.so'),
-
-    # Android 17 dropped android.frameworks.displayservice; surfaceflinger serves
-    # it as lineage.frameworks.displayservice (register_displayservice). The
-    # camera blobs keep stock's client library and its C++ symbols; only its
-    # interface names change (same length), not its file name.
-    'vendor/lib64/android.frameworks.displayservice@1.0.so': blob_fixup()
-        .binary_regex_replace(rb'android(\.frameworks\.displayservice@1\.0(?:::|\x00))', rb'lineage\1'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(

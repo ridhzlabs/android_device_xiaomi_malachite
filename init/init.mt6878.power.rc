@@ -240,3 +240,11 @@ on property:vendor.powerhal.battery_saver=0
 on property:persist.sys.battery_saver_cpu_cap=0
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 9999999
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 9999999
+
+# Boost charging speed (Settings > Battery), HyperOS's low battery fast charge:
+# its MiuiBatteryIntelligence writes 9 (on) or 8 (off) to smart_chg.
+on property:sys.boot_completed=1 && property:persist.sys.malachite.boost_charge=true
+    write /sys/class/power_supply/battery/smart_chg 9
+
+on property:sys.boot_completed=1 && property:persist.sys.malachite.boost_charge=false
+    write /sys/class/power_supply/battery/smart_chg 8

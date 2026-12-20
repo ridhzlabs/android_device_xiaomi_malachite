@@ -1,0 +1,78 @@
+From 9f994875bd0f262c3cf04f7835b9aad877ada217 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Sun, 20 Dec 2026 05:04:29 +0000
+Subject: [PATCH 2/2] SystemUI: flashlight: turn the torch on at low levels
+ reliably
+
+Raising the slider from 0 to 1 lit the torch at full strength until the
+level changed again. malachite's LED191 torch dims only when the level
+changes while it is on, so turning it on straight at a low level gave
+full strength; also the remembered level kept the slider's 'same level'
+from turning the torch on at all. Turn it on at a neighbouring level
+first, then at the requested one, and turn it on whenever it is off.
+---
+ .../data/repository/FlashlightRepository.kt   | 30 +++++++++++++++++--
+ 1 file changed, 27 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+index cb05c568..247b86a8 100644
+--- a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+@@ -378,11 +378,13 @@ constructor(
+             try {
+                 if (enabled != currentState.enabled) {
+                     if (currentFlashlightInfo.hasAdjustableLevels && enabled) {
+-                        cameraManager.turnOnTorchWithStrengthLevel(
++                        turnOnTorchAtLevel(
+                             currentFlashlightInfo.cameraId,
+                             defaultEnabledLevelForUser.getOrPut(currentUserId) {
+                                 initialDefaultLevel
+                             },
++                            currentFlashlightInfo.maxLevel!!,
++                            wasOn = false,
+                         )
+                     } else {
+                         cameraManager.setTorchMode(currentFlashlightInfo.cameraId, enabled)
+@@ -418,8 +420,15 @@ constructor(
+             if (currentInfo !is FlashlightInfo.Supported.LoadedSuccessfully) return@launch
+ 
+             try {
+-                if (level != currentState.level) {
+-                    cameraManager.turnOnTorchWithStrengthLevel(currentInfo.cameraId, level)
++                // While the torch is off, currentState.level is the remembered level, so the
++                // same level must still turn it on.
++                if (level != currentState.level || !currentState.enabled) {
++                    turnOnTorchAtLevel(
++                        currentInfo.cameraId,
++                        level,
++                        currentState.max,
++                        wasOn = currentState.enabled,
++                    )
+                 }
+                 if (persist) {
+                     defaultEnabledLevelForUser[currentUserId] = level
+@@ -431,6 +440,21 @@ constructor(
+         }
+     }
+ 
++    /**
++     * Some torch drivers (malachite's LED191) dim only when the level changes while the torch
++     * is on: turned on straight at a low level, the torch lit at full strength until the level
++     * changed again. Turn it on at a neighbouring level first, then at the requested one.
++     */
++    private fun turnOnTorchAtLevel(cameraId: String, level: Int, maxLevel: Int, wasOn: Boolean) {
++        if (!wasOn && level < maxLevel) {
++            cameraManager.turnOnTorchWithStrengthLevel(
++                cameraId,
++                if (level + 1 <= maxLevel) level + 1 else level - 1,
++            )
++        }
++        cameraManager.turnOnTorchWithStrengthLevel(cameraId, level)
++    }
++
+     private suspend fun waitForStateToBecomeAvailableOrPermanentLyUnavailable(): FlashlightModel =
+         withTimeoutOrNull(RECONNECT_TIMEOUT.inWholeMilliseconds) {
+             state.firstOrNull { it !is FlashlightModel.Unavailable.Temporarily }
+-- 
+2.43.0
+

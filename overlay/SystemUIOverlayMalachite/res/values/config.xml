@@ -48,4 +48,9 @@
     <!-- Should we vibrate on an icon animation of the shelf. This should only be active if the
      vibrator is capable of subtle vibrations -->
     <bool name="config_vibrateOnIconAnimation">true</bool>
+
+    <!-- Doze: let AOD put the display in the DOZE power state. Without this SystemUI
+         keeps it ON, so DisplayModeDirector never sees doze and config_dozeRefreshRate
+         (the panel's 30 Hz AOD mode, as on stock) is never used. -->
+    <bool name="doze_display_state_supported">true</bool>
 </resources>

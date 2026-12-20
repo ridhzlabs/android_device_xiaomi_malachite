@@ -1,0 +1,44 @@
+From bc478963aad6f231ec2af2a997f5c172dde47b8c Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Tue, 3 Nov 2026 07:26:08 +0000
+Subject: [PATCH 7/8] surfaceflinger: Compare all render-affecting fields in
+ the composition cache
+
+equalIgnoringSource decides whether a cached client composition request can be
+reused. It did not compare skipContentDraw, blurRegionTransform or luts. A
+layer whose only change was one of those fields was served from the cache
+with a stale request, so its blur regions or LUTs were not updated.
+
+Compare the three fields, so a change in any of them misses the cache. Layers
+whose render inputs do not change still hit the cache.
+
+Signed-off-by: Omkar Parte <88646966+RAM-UNLOK@users.noreply.github.com>
+---
+ .../src/ClientCompositionRequestCache.cpp                  | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/services/surfaceflinger/CompositionEngine/src/ClientCompositionRequestCache.cpp b/services/surfaceflinger/CompositionEngine/src/ClientCompositionRequestCache.cpp
+index 051dc7c..5796698 100644
+--- a/services/surfaceflinger/CompositionEngine/src/ClientCompositionRequestCache.cpp
++++ b/services/surfaceflinger/CompositionEngine/src/ClientCompositionRequestCache.cpp
+@@ -35,12 +35,15 @@ inline bool equalIgnoringSource(const renderengine::LayerSettings& lhs,
+     return lhs.geometry == rhs.geometry && lhs.alpha == rhs.alpha &&
+             lhs.sourceDataspace == rhs.sourceDataspace &&
+             lhs.colorTransform == rhs.colorTransform &&
+-            lhs.disableBlending == rhs.disableBlending && lhs.shadow == rhs.shadow &&
++            lhs.disableBlending == rhs.disableBlending &&
++            lhs.skipContentDraw == rhs.skipContentDraw && lhs.shadow == rhs.shadow &&
+             lhs.backgroundBlurRadius == rhs.backgroundBlurRadius &&
+             lhs.backgroundBlurScale == rhs.backgroundBlurScale &&
++            lhs.blurRegions == rhs.blurRegions &&
++            lhs.blurRegionTransform == rhs.blurRegionTransform &&
+             lhs.stretchEffect == rhs.stretchEffect &&
+             lhs.edgeExtensionEffect == rhs.edgeExtensionEffect &&
+-            lhs.whitePointNits == rhs.whitePointNits && lhs.blurRegions == rhs.blurRegions;
++            lhs.whitePointNits == rhs.whitePointNits && lhs.luts == rhs.luts;
+ }
+ 
+ inline bool equalIgnoringBuffer(const renderengine::Buffer& lhs, const renderengine::Buffer& rhs) {
+-- 
+2.43.0
+

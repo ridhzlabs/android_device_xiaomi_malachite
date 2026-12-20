@@ -64,8 +64,10 @@
     <bool translatable="false" name="config_wifi_p2p_mac_randomization_supported">true</bool>
 
     <!-- Configure wifi tcp buffersizes in the form:
-         rmem_min,rmem_def,rmem_max,wmem_min,wmem_def,wmem_max -->
-    <string translatable="false" name="config_wifi_tcp_buffers">1730560,3461120,6922240,524288,1048576,4525824</string>
+         rmem_min,rmem_def,rmem_max,wmem_min,wmem_def,wmem_max
+         Stock (OS2.0.208 and OS3.0.306) runs these from product AospWifiResOverlay
+         (priority 1024), which wins over vendor WifiResOverlay's 6.9/4.5 MB maximums. -->
+    <string translatable="false" name="config_wifi_tcp_buffers">524288,1048576,16777216,262144,524288,16777216</string>
 
     <!-- integer indicating additional disconnect delay (in ms) after IMS onLost() indication is received -->
     <integer translatable="false" name="config_wifiDelayDisconnectOnImsLostMs">10</integer>

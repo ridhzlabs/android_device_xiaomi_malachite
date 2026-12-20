@@ -1,0 +1,103 @@
+From 5d236410ef0adc1b6ecf2aee3bfabb232b6b51f6 Mon Sep 17 00:00:00 2001
+From: Noam <noamtu123@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 13:23:38 +0000
+Subject: [PATCH 1/2] hwui: report RenderThread swaps to MediaTek FPSGO
+
+MediaTek's FPSGO marks a render thread as HWUI's only after it reports
+its swaps with FPSGO_SWAP_BUFFER (fpsgo_update_swap_buffer), as
+MediaTek's HWUI does on every swap; the vendor policy grants apps this
+ioctl. FPSGO leaves HWUI queues alone (control_hwui is 0) so they stay
+with HWUI's own hint session. Untagged, an HWUI queue looks like any
+other GL producer, so while FPSGO's composer control is on for a game,
+SystemUI, the keyboard and every other app's RenderThread would be
+controlled too, alongside their ADPF sessions.
+
+Send FPSGO_SWAP_BUFFER from the RenderThread just before each swap.
+FPSGO handles notifications in order on one thread, so the tag is in
+place before the frame's queue events, and it is renewed every frame
+because FPSGO drops it with the render when the queue goes idle.
+Built with the libgui support_mtk_fpsgo soong config variable, the same
+one that enables libgui's FPSGO BufferQueue events.
+
+(cherry picked from commit 33fc9a15be251145bd3ea055a092825b20a9a8df)
+---
+ libs/hwui/Android.bp                     |  5 +++-
+ libs/hwui/renderthread/CanvasContext.cpp | 32 ++++++++++++++++++++++++
+ 2 files changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/libs/hwui/Android.bp b/libs/hwui/Android.bp
+index e0a94075..6a0b43a0 100644
+--- a/libs/hwui/Android.bp
++++ b/libs/hwui/Android.bp
+@@ -79,7 +79,10 @@ cc_defaults {
+         // Do not de-optimise cold code paths in AFDO.
+         // Some code paths might be infrequently executed but critical to latency.
+         "-fno-profile-sample-accurate",
+-    ],
++    ] + select(soong_config_variable("libgui", "support_mtk_fpsgo"), {
++        true: ["-DMTK_FPSGO"],
++        default: [],
++    }),
+ 
+     include_dirs: [
+         "external/skia/include/private",
+diff --git a/libs/hwui/renderthread/CanvasContext.cpp b/libs/hwui/renderthread/CanvasContext.cpp
+index 4f422383..1b92fee5 100644
+--- a/libs/hwui/renderthread/CanvasContext.cpp
++++ b/libs/hwui/renderthread/CanvasContext.cpp
+@@ -32,6 +32,11 @@
+ #include <sys/stat.h>
+ #include <ui/Fence.h>
+ 
++#if defined(MTK_FPSGO) && defined(__ANDROID__)
++#include <sys/ioctl.h>
++#include <unistd.h>
++#endif
++
+ #include <algorithm>
+ #include <cstdint>
+ #include <cstdlib>
+@@ -85,6 +90,30 @@ private:
+ CanvasContext* ScopedActiveContext::sActiveContext = nullptr;
+ } /* namespace */
+ 
++#if defined(MTK_FPSGO) && defined(__ANDROID__)
++// MediaTek's FPSGO treats a queue as HWUI's, and leaves it to HWUI's own
++// hint session, only while the RenderThread reports its swaps with
++// FPSGO_SWAP_BUFFER, as MediaTek's HWUI does; the vendor policy grants apps
++// this ioctl. Untagged, every RenderThread queue would come under FPSGO's
++// game control alongside the game. Layout: _FPSGO_PACKAGE in perf_ioctl.h.
++static void fpsgoNotifySwapBuffer() {
++    struct FpsgoPackage {
++        uint32_t tid;
++        uint32_t start;
++        uint64_t bufID;
++        uint64_t frameId;
++        int32_t queueSF;
++        uint64_t identifier;
++    };
++    static_assert(sizeof(FpsgoPackage) == 40, "must match the kernel's _FPSGO_PACKAGE");
++    static const int fd = open("/proc/perfmgr/perf_ioctl", O_RDONLY | O_CLOEXEC);
++    if (fd < 0) return;
++    FpsgoPackage package = {};
++    package.tid = static_cast<uint32_t>(gettid());
++    ioctl(fd, _IOW('g', 14, FpsgoPackage), &package);
++}
++#endif
++
+ CanvasContext* CanvasContext::create(RenderThread& thread, bool translucent,
+                                      RenderNode* rootRenderNode, IContextFactory* contextFactory,
+                                      pid_t uiThreadId, pid_t renderThreadId, bool useIpcCanvas) {
+@@ -783,6 +812,9 @@ void CanvasContext::draw(bool solelyTextureViewUpdates) {
+     bool requireSwap = false;
+     bool didDraw = false;
+ 
++#if defined(MTK_FPSGO) && defined(__ANDROID__)
++    fpsgoNotifySwapBuffer();
++#endif
+     int error = OK;
+     bool didSwap = mRenderPipeline->swapBuffers(frame, drawResult, windowDirty, mCurrentFrameInfo,
+                                                 &requireSwap);
+-- 
+2.43.0
+

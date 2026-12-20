@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The Shinkai Project
+# SPDX-License-Identifier: Apache-2.0
+
+# Low light fingerprint unlock switch (Settings > Security > Fingerprint), set by
+# Settings and read by the vendor fingerprint HAL, so it is a public system property.
+system_public_prop(malachite_fp_lowlight_prop)
+
+# Boost charging switch (Settings > Battery), set by Settings and applied by the
+# vendor init (init.mt6878.power.rc).
+system_public_prop(malachite_boost_charge_prop)

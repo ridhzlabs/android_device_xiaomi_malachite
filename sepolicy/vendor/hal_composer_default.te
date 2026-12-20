@@ -15,3 +15,9 @@ rw_dir_file(hal_graphics_composer_default, sysfs_ged)
 # brightness_clone (sysfs_leds); the node's parent directories under
 # /sys/devices/virtual/mi_display are sysfs_gpu.
 allow hal_graphics_composer_default sysfs_gpu:dir search;
+
+# Dolby Vision frames from the Dolby Codec2 service carry its sync fences.
+allow hal_graphics_composer_default mediacodec:fd use;
+
+# DisplayFeature's colour mode callbacks
+binder_call(hal_graphics_composer_default, vendor_hal_displayfeature_xiaomi)

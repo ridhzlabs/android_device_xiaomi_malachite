@@ -66,7 +66,7 @@ bluetooth.profile.sap.server.enabled=true
 # (audio_policy_configuration_a2dp_offload_disabled.xml).
 ro.bluetooth.a2dp_offload.supported=true
 persist.bluetooth.a2dp_offload.cap=sbc-aac
-persist.bluetooth.a2dp_offload.disabled=false
+persist.bluetooth.a2dp_offload.disabled=true
 
 # LE Audio: software LC3 by default, as stock. With hardware offload (the audio
 # DSP through the primary module's LE Audio ports, which stock never enables)
@@ -117,6 +117,7 @@ ro.vendor.camera.insensorzoom.support=0
 ro.vendor.camera.isp.support.colorspace=0
 ro.vendor.camera3.zsl.default=260
 ro.vendor.mtk_camera_app_version=3
+ro.vendor.mtk_slow_motion_support=1
 vendor.camera.aux.packageexcludelist=org.telegram.messenger,org.thunderdog.challegram,us.zoom.videomeetings
 vendor.camera.mdp.cz.enable=1
 vendor.camera.mdp.dre.enable=1
@@ -136,12 +137,52 @@ ro.vendor.hdr10plus.enable=1
 ro.vendor.mtk_cuva_hdr_support=1
 ro.vendor.mtk_hdr10p_adaptive_support=1
 
+# DisplayFeature, as in stock's vendor and odm build.prop
+persist.vendor.dc_backlight.enable=false
+ro.vendor.all_modes.colorpick_adjust=true
+ro.vendor.bcbc.enable=true
+ro.vendor.cabc.enable=false
+ro.vendor.colorpick_adjust=true
+ro.vendor.disable_idle_fps.threshold=1580
+ro.vendor.display.adaptive_hdr.enable=false
+ro.vendor.display.all_modes_support_WCG.enable=true
+ro.vendor.display.aod_monitor_default_fps=30
+ro.vendor.display.dolbyvision.support=true
+ro.vendor.display.fod_monitor_default_fps=120
+ro.vendor.display.idle_fps=60
+ro.vendor.display.is_standard_mode=true
+ro.vendor.display.touch.idle.enable=true
+ro.vendor.display.tp_idle_fps=60
+ro.vendor.display.type=oled
+ro.vendor.display.update_gray_by_temperature=true
+ro.vendor.displayfeature.dump=true
+ro.vendor.fps.switch.default=true
+ro.vendor.fps.switch.thermal=true
+ro.vendor.gcp.enable=true
+ro.vendor.hbm_backlight.enable=true
+ro.vendor.histogram.enable=0
+ro.vendor.localhbm.enable=true
+ro.vendor.media.video.style.support=true
+ro.vendor.mtk.pq.aidl=true
+ro.vendor.mtk.pq.odm=true
+ro.vendor.sdr2hdr.by.layer.support=false
+ro.vendor.sre.enable=false
+ro.vendor.standard.video.enable=true
+ro.vendor.video_box.version=2
+ro.vendor.whitepoint_calibration_enable=false
+ro.vendor.xiaomi.bl.poll=true
+vendor.displayfeature.entry.enable=true
+
 # DRM
 ro.netflix.bsp_rev=MT6878-38373-1
 
 # Fingerprint
 persist.vendor.fingerprint.type=udfps_optical
 persist.vendor.fingerprint.sensor_location=610|2438|105
+# Low light unlock, stock's values (vendor build.prop); used by udfps/UdfpsHandler.cpp.
+persist.vendor.sys.fp.expolevel=0x88
+ro.hardware.fp.fod.lowlight.brightness.threshold=411
+ro.hardware.fp.fod.lowlight.lux.threshold=3
 ro.vendor.sensors.xiaomi.udfps=true
 
 # FUSE
@@ -396,6 +437,9 @@ debug.sf.earlyGl.app.duration=14600000
 debug.sf.treat_170m_as_sRGB=1
 ro.surface_flinger.clear_slots_with_set_layer_buffer=false
 ro.surface_flinger.enable_frame_rate_override=false
+# Stock odm: 60 fps for games once game mode overrides are enabled (they are off
+# while debug.graphics.game_default_frame_rate.disabled is true, as on stock).
+ro.surface_flinger.game_default_frame_rate_override=60
 ro.surface_flinger.ignore_hdr_camera_layers=true
 # Refresh rate as stock: no content detection and an 1100 ms idle timer
 # (stock: debug.sf.set_idle_timer_ms=1100). With 80 ms and content detection the

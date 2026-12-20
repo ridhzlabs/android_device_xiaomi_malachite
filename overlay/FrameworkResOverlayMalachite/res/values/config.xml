@@ -36,6 +36,11 @@
          Reels) turn upside down even with auto-rotate off. -->
     <bool name="config_allowAllRotations">false</bool>
 
+    <!-- The default intensity level for haptic feedback (touch). HIGH, which matches
+         stock HyperOS's default haptics level on the phone (HyperOS uses its own slider;
+         its framework-res value, 2, is not what it plays). -->
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+
     <!-- The default intensity level for notification vibrations. See
          Settings.System.NOTIFICATION_VIBRATION_INTENSITY more details on the constant values and
          meanings. -->
@@ -517,6 +522,9 @@
          -->
     <string name="config_mainBuiltInDisplayCutout">M 0,0 H -33 V 110 H 33 V 0 H 0 Z</string>
 
+    <!-- Haptic feedback waveforms per action, as stock HyperOS. -->
+    <string name="config_hapticFeedbackCustomizationFile" translatable="false">/vendor/etc/haptic_feedback_customization.xml</string>
+
     <!-- The fixed keyboard vibration strength in [0,1], or -1 to indicate the strength not fixed
          and should depend on the touch feedback intensity user setting -->
     <item name="config_keyboardHapticFeedbackFixedAmplitude" type="dimen">0.62</item>
@@ -576,6 +584,11 @@
     </integer-array>
     <integer name="config_defaultRefreshRateInZone">120</integer>
 
+    <!-- The panels' 30 Hz mode is for AOD only, as on stock (ro.vendor.display.
+         aod_monitor_default_fps=30): 30 Hz while dozing, 60 Hz or more otherwise.
+         Needs the panel modules built with ENABLE_30HZ. -->
+    <integer name="config_dozeRefreshRate">30</integer>
+
     <!-- The type of the light sensor to be used by the display framework for things like
          auto-brightness. If unset, then it just gets the default sensor of type TYPE_LIGHT. -->
     <string name="config_displayLightSensorType">android.sensor.light</string>
@@ -603,15 +616,17 @@
     <!-- Colour modes in Settings > Display > Colors: vendor render intents 256 + n from the
          panel PQ table (/vendor/etc/o16u_*_pq.xml, identical for all four panels), Xiaomi's
          own modes with an sRGB and a Display P3 variant each. Only intents whose table
-         entries differ are listed: 0x100-0x102 are identical to each other, 0x10c equals
+         entries differ are listed: 0x100 and 0x101 are identical, 0x10c equals
          stock 0x10b (extract-files.py lowers expert sRGB's saturation). 0x10d (expert
          wide colour) is left out: without Xiaomi's display service it shows only a
          faint red. Natural (0) is left out too: it lets SurfaceFlinger use the
          table's MediaTek template modes (HAL_sRGB / HAL_displayP3), where the panel looks
          pink and wide-colour content turns pink.
          The first entry is the default, and the framework also falls back to it when the
-         stored mode is no longer offered, so phones left on Natural move to native D65. -->
+         stored mode is no longer offered. It is stock's: HyperOS runs smart_MC (0x102,
+         PQ mode 10) on the sRGB colour mode. -->
     <integer-array name="config_availableColorModes">
+        <item>258</item> <!-- 0x102 smart_MC -->
         <item>273</item> <!-- 0x111 Native_D65 -->
         <item>263</item> <!-- 0x107 GM1 -->
         <item>264</item> <!-- 0x108 GM2 -->
@@ -622,6 +637,7 @@
     <!-- Let SurfaceFlinger pick sRGB or Display P3 per content in every mode, and clear
          any forced composition colour mode left from older builds. -->
     <integer-array name="config_displayCompositionColorModes">
+        <item>258</item>
         <item>273</item>
         <item>263</item>
         <item>264</item>
@@ -630,6 +646,7 @@
     </integer-array>
     <integer-array name="config_displayCompositionColorSpaces">
         <item>0</item> <!-- COLOR_MODE_DEFAULT -->
+        <item>0</item>
         <item>0</item>
         <item>0</item>
         <item>0</item>
@@ -716,4 +733,12 @@
          Google services. Aperture stays installed for this only; its camera entries
          are disabled in sysconfig/aperture-qr-scanner.xml. -->
     <string name="config_defaultQrCodeComponent" translatable="false">org.lineageos.aperture/.QrScannerActivity</string>
+
+    <!-- TypeFx: the presigned TypeFx app (device/xiaomi/malachite/TypeFx) whose effects
+         the framework loads in every app. Its GitHub releases are signed with this
+         certificate (SHA-256 of v1.0, v2.0 and v3.0); updates must keep it. -->
+    <string name="config_typeFxPackage" translatable="false">io.github.urboiijeyem.typefx</string>
+    <string-array name="config_typeFxCertificates" translatable="false">
+        <item>989fd636c2f9bbb4b42328b7386d850616d71c111c8f3bdf12f1d7093acff876</item>
+    </string-array>
 </resources>

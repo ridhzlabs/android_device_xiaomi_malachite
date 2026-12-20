@@ -1,0 +1,92 @@
+From 833df9a742e9711e4be4bf05d3a4af9687d1a250 Mon Sep 17 00:00:00 2001
+From: Noam <noamtu123@users.noreply.github.com>
+Date: Fri, 23 Oct 2026 13:45:20 +0000
+Subject: [PATCH 4/8] libgui: FPSGO: stop for good after a refused event
+
+Some processes may open /proc/perfmgr/perf_ioctl without being allowed
+the FPSGO queue ioctls: MediaTek's vendor policy grants mtk_hal_camera
+r_file_perms on proc_perfmgr but only camera and XGF ioctls, and vendor
+processes get this code through libgui's vendor variant. Such a process
+would fail four ioctls and log an SELinux denial on every frame. Latch
+the first EACCES, EPERM (perf_ioctl's answer to an unknown command) or
+ENOTTY and send nothing more from that process.
+
+Also skip queueBuffer's mDebugMutex round trip when FPSGO is unavailable,
+and do not shadow the cached fd inside its initializer.
+
+(cherry picked from commit 9e3896d3c72adc43156d239e8dbb6d7be06e8d25)
+---
+ libs/gui/Surface.cpp | 29 ++++++++++++++++++++---------
+ 1 file changed, 20 insertions(+), 9 deletions(-)
+
+diff --git a/libs/gui/Surface.cpp b/libs/gui/Surface.cpp
+index 6fee4ec..28bf4d8 100644
+--- a/libs/gui/Surface.cpp
++++ b/libs/gui/Surface.cpp
+@@ -34,6 +34,7 @@
+ #ifdef MTK_FPSGO
+ #include <errno.h>
+ #include <string.h>
++#include <atomic>
+ #endif
+ #ifdef MTK_GED_KPI
+ #include <unordered_map>
+@@ -277,27 +278,37 @@ constexpr unsigned long kFpsgoQueueConnect = _IOW('g', 15, FpsgoPackage);
+ constexpr unsigned long kFpsgoBqid = _IOW('g', 16, FpsgoPackage);
+ constexpr uint32_t kFpsgoDisconnect = 0;
+ 
+-// Opened once per process and never closed; -1 when FPSGO is missing or the
+-// process may not use it.
++// Set once an event is refused for good (the process may open the node but
++// not issue these ioctls, as some vendor domains, or the kernel does not know
++// the command), so a refused process stops instead of failing every frame.
++static std::atomic<bool> sFpsgoRefused = false;
++
++// Opened once per process and never closed; -1 when FPSGO is missing, the
++// process may not use it, or it refused an event.
+ static int fpsgoFd() {
+     static const int fd = [] {
+-        int fd = open("/proc/perfmgr/perf_ioctl", O_RDONLY | O_CLOEXEC);
+-        if (fd < 0) {
++        int ret = open("/proc/perfmgr/perf_ioctl", O_RDONLY | O_CLOEXEC);
++        if (ret < 0) {
+             ALOGV("No FPSGO: %s", strerror(errno));
+         }
+-        return fd;
++        return ret;
+     }();
+-    return fd;
++    return sFpsgoRefused.load(std::memory_order_relaxed) ? -1 : fd;
+ }
+ 
+ static void fpsgoSend(unsigned long cmd, uint32_t start, uint64_t id, int32_t queueSF = 0) {
++    const int fd = fpsgoFd();
++    if (fd < 0) return;
+     FpsgoPackage package = {};
+     package.tid = static_cast<uint32_t>(gettid());
+     package.start = start;
+     package.bufID = id;
+     package.queueSF = queueSF;
+     package.identifier = id;
+-    ioctl(fpsgoFd(), cmd, &package);
++    if (ioctl(fd, cmd, &package) < 0 && (errno == EACCES || errno == EPERM || errno == ENOTTY)) {
++        ALOGI("FPSGO refused event %lx: %s; not sending more", cmd, strerror(errno));
++        sFpsgoRefused.store(true, std::memory_order_relaxed);
++    }
+ }
+ 
+ // FPSGO pairs the buffer ID with the queue before it accepts the connection.
+@@ -1588,8 +1599,8 @@ status_t Surface::queueBufferImpl(const sp<GraphicBuffer>& buffer, const sp<Fenc
+         return BAD_VALUE;
+     }
+ #ifdef MTK_FPSGO
+-    uint64_t fpsgoId;
+-    {
++    uint64_t fpsgoId = 0;
++    if (fpsgoFd() >= 0) {
+         std::scoped_lock _dl(mDebugMutex);
+         fpsgoId = mId;
+     }
+-- 
+2.43.0
+

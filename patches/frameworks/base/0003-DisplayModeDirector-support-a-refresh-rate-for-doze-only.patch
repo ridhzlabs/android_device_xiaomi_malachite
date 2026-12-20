@@ -1,0 +1,265 @@
+From fefa69355a48b9315ca309ca5d17b251dd3ee809 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Fri, 18 Dec 2026 08:15:10 +0000
+Subject: [PATCH] DisplayModeDirector: support a refresh rate for doze only
+
+Some panels offer a low refresh rate only for AOD (Xiaomi's 30 Hz
+mode). Once the mode is reported, the idle timer and app requests pick
+it for normal use as well, so such kernels drop it altogether, and AOD
+stays at 60 Hz or more.
+
+Add config_dozeRefreshRate. When it is set and the display has a mode
+at that rate, a new vote below proximity and UDFPS keeps the physical
+refresh rate at or above the next higher mode while the display is on,
+and selects the doze mode while it dozes. UDFPS still raises the rate
+for a fingerprint press in AOD.
+---
+ core/res/res/values/config.xml                |   5 +
+ core/res/res/values/symbols.xml               |   1 +
+ .../display/mode/DisplayModeDirector.java     |   5 +
+ .../display/mode/DozeRefreshRateObserver.java | 126 ++++++++++++++++++
+ .../com/android/server/display/mode/Vote.java |  11 +-
+ 5 files changed, 146 insertions(+), 2 deletions(-)
+ create mode 100644 services/core/java/com/android/server/display/mode/DozeRefreshRateObserver.java
+
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index ddb571377..5e7fedb7e 100644
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -3555,6 +3555,11 @@
+     <!-- When true, udfps vote is ignored. This feature is disabled by default. -->
+     <bool name="config_ignoreUdfpsVote">false</bool>
+ 
++    <!-- A refresh rate the panel offers for doze (AOD) only, in Hz, e.g. 30. While the display
++         dozes this mode is selected; otherwise the refresh rate stays at or above the next
++         higher mode, so the idle timer and apps never use it. 0 disables this. -->
++    <integer name="config_dozeRefreshRate">0</integer>
++
+     <!-- Controls if local secondary displays should be private or not. Value specified in the array
+          represents physical port address of each display and display in this list will be marked
+          as private.
+diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
+index 118be776b..f66077b91 100644
+--- a/core/res/res/values/symbols.xml
++++ b/core/res/res/values/symbols.xml
+@@ -458,6 +458,7 @@
+   <java-symbol type="bool" name="config_allowPresentationOnInternalDisplay" />
+   <java-symbol type="bool" name="config_enableSelfKillRecoveryBetweenInternalDisplays" />
+   <java-symbol type="bool" name="config_ignoreUdfpsVote" />
++  <java-symbol type="integer" name="config_dozeRefreshRate" />
+   <java-symbol type="bool" name="config_enableProximityService" />
+   <java-symbol type="bool" name="config_enableVirtualDeviceManager" />
+   <java-symbol type="array" name="config_localPrivateDisplayPorts" />
+diff --git a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+index 32def078f..cac2fb5fc 100644
+--- a/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
++++ b/services/core/java/com/android/server/display/mode/DisplayModeDirector.java
+@@ -145,6 +145,7 @@ public class DisplayModeDirector {
+     private final DisplayObserver mDisplayObserver;
+     private final UdfpsObserver mUdfpsObserver;
+     private final ProximitySensorObserver mSensorObserver;
++    private final DozeRefreshRateObserver mDozeRefreshRateObserver;
+     private final HbmObserver mHbmObserver;
+     private final SkinThermalStatusObserver mSkinThermalStatusObserver;
+     private final ModeChangeObserver mModeChangeObserver;
+@@ -229,6 +230,8 @@ public class DisplayModeDirector {
+         mDisplayObserver = new DisplayObserver(context, handler, mVotesStorage, injector,
+                 modeRequestManager);
+         mSensorObserver = new ProximitySensorObserver(mVotesStorage, injector);
++        mDozeRefreshRateObserver = new DozeRefreshRateObserver(context.getResources(),
++                mVotesStorage, injector);
+         mSkinThermalStatusObserver = new SkinThermalStatusObserver(injector, mVotesStorage,
+                 mDisplayDeviceConfigProvider);
+         mModeChangeObserver = mInjector.getModeChangeObserver(mVotesStorage, handler.getLooper());
+@@ -254,6 +257,7 @@ public class DisplayModeDirector {
+         mSettingsObserver.observe();
+         mBrightnessObserver.observe(sensorManager);
+         mSensorObserver.observe();
++        mDozeRefreshRateObserver.observe();
+         mHbmObserver.observe();
+         mSkinThermalStatusObserver.observe();
+         mModeChangeObserver.observe();
+@@ -636,6 +640,7 @@ public class DisplayModeDirector {
+         }
+         mVotesStorage.dump(pw);
+         mSensorObserver.dump(pw);
++        mDozeRefreshRateObserver.dump(pw);
+     }
+ 
+     @GuardedBy("mLock")
+diff --git a/services/core/java/com/android/server/display/mode/DozeRefreshRateObserver.java b/services/core/java/com/android/server/display/mode/DozeRefreshRateObserver.java
+new file mode 100644
+index 000000000..1a5120a13
+--- /dev/null
++++ b/services/core/java/com/android/server/display/mode/DozeRefreshRateObserver.java
+@@ -0,0 +1,126 @@
++/*
++ * SPDX-FileCopyrightText: The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.server.display.mode;
++
++import android.content.res.Resources;
++import android.hardware.display.DisplayManager;
++import android.util.SparseBooleanArray;
++import android.view.Display;
++
++import com.android.internal.R;
++import com.android.internal.annotations.GuardedBy;
++import com.android.internal.os.BackgroundThread;
++
++import java.io.PrintWriter;
++
++/**
++ * Keeps a refresh rate that is meant for doze only (config_dozeRefreshRate, e.g. the 30 Hz
++ * AOD mode of some panels) out of normal use, and selects it while the display dozes.
++ *
++ * Outside doze the physical refresh rate is held at or above the lowest other mode, so the
++ * idle timer and app requests never pick the doze mode. While the display dozes the doze
++ * mode is voted for. Displays without a mode at that rate get no vote.
++ */
++class DozeRefreshRateObserver implements DisplayManager.DisplayListener {
++    private static final float RATE_TOLERANCE = 0.5f;
++
++    private final VotesStorage mVotesStorage;
++    private final DisplayModeDirector.Injector mInjector;
++    private final float mDozeRefreshRate;
++    private final Object mLock = new Object();
++    @GuardedBy("mLock")
++    private final SparseBooleanArray mDozeStateByDisplay = new SparseBooleanArray();
++
++    DozeRefreshRateObserver(Resources res, VotesStorage votesStorage,
++            DisplayModeDirector.Injector injector) {
++        mVotesStorage = votesStorage;
++        mInjector = injector;
++        mDozeRefreshRate = res.getInteger(R.integer.config_dozeRefreshRate);
++    }
++
++    void observe() {
++        if (mDozeRefreshRate <= 0) {
++            return;
++        }
++        synchronized (mLock) {
++            for (Display d : mInjector.getDisplays()) {
++                updateDisplayLocked(d.getDisplayId(), d);
++            }
++        }
++        mInjector.registerDisplayListener(this, BackgroundThread.getHandler(),
++                DisplayManager.EVENT_TYPE_DISPLAY_ADDED
++                        | DisplayManager.EVENT_TYPE_DISPLAY_CHANGED
++                        | DisplayManager.EVENT_TYPE_DISPLAY_REMOVED);
++    }
++
++    @GuardedBy("mLock")
++    private void updateDisplayLocked(int displayId, Display d) {
++        if (d == null) {
++            mDozeStateByDisplay.delete(displayId);
++            mVotesStorage.updateVote(displayId, Vote.PRIORITY_DOZE_REFRESH_RATE, null);
++            return;
++        }
++        final boolean doze = mInjector.isDozeState(d);
++        if (mDozeStateByDisplay.indexOfKey(displayId) >= 0
++                && mDozeStateByDisplay.get(displayId) == doze) {
++            return;
++        }
++        mDozeStateByDisplay.put(displayId, doze);
++
++        boolean hasDozeMode = false;
++        float lowestOther = Float.POSITIVE_INFINITY;
++        for (Display.Mode mode : d.getSupportedModes()) {
++            final float rate = mode.getRefreshRate();
++            if (Math.abs(rate - mDozeRefreshRate) < RATE_TOLERANCE) {
++                hasDozeMode = true;
++            } else if (rate > mDozeRefreshRate && rate < lowestOther) {
++                lowestOther = rate;
++            }
++        }
++
++        Vote vote = null;
++        if (hasDozeMode) {
++            if (doze) {
++                vote = Vote.forPhysicalRefreshRates(mDozeRefreshRate);
++            } else if (lowestOther != Float.POSITIVE_INFINITY) {
++                vote = Vote.forPhysicalRefreshRates(lowestOther, Float.POSITIVE_INFINITY);
++            }
++        }
++        mVotesStorage.updateVote(displayId, Vote.PRIORITY_DOZE_REFRESH_RATE, vote);
++    }
++
++    void dump(PrintWriter pw) {
++        pw.println("  DozeRefreshRateObserver");
++        pw.println("    mDozeRefreshRate=" + mDozeRefreshRate);
++        synchronized (mLock) {
++            for (int i = 0; i < mDozeStateByDisplay.size(); i++) {
++                pw.println("      " + mDozeStateByDisplay.keyAt(i) + " -> doze="
++                        + mDozeStateByDisplay.valueAt(i));
++            }
++        }
++    }
++
++    @Override
++    public void onDisplayAdded(int displayId) {
++        synchronized (mLock) {
++            updateDisplayLocked(displayId, mInjector.getDisplay(displayId));
++        }
++    }
++
++    @Override
++    public void onDisplayChanged(int displayId) {
++        synchronized (mLock) {
++            updateDisplayLocked(displayId, mInjector.getDisplay(displayId));
++        }
++    }
++
++    @Override
++    public void onDisplayRemoved(int displayId) {
++        synchronized (mLock) {
++            updateDisplayLocked(displayId, null);
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/display/mode/Vote.java b/services/core/java/com/android/server/display/mode/Vote.java
+index a0efef89c..2a3dabf33 100644
+--- a/services/core/java/com/android/server/display/mode/Vote.java
++++ b/services/core/java/com/android/server/display/mode/Vote.java
+@@ -150,13 +150,17 @@ interface Vote {
+     // Force display to [0, 60HZ] if skin temperature is at or above CRITICAL.
+     int PRIORITY_SKIN_TEMPERATURE = 22;
+ 
++    // A refresh rate meant only for doze (config_dozeRefreshRate) is voted for while the display
++    // dozes, and kept out of normal use otherwise.
++    int PRIORITY_DOZE_REFRESH_RATE = 23;
++
+     // The proximity sensor needs the refresh rate to be locked in order to function, so this is
+     // set to a high priority.
+-    int PRIORITY_PROXIMITY = 23;
++    int PRIORITY_PROXIMITY = 24;
+ 
+     // The Under-Display Fingerprint Sensor (UDFPS) needs the refresh rate to be locked in order
+     // to function, so this needs to be the highest priority of all votes.
+-    int PRIORITY_UDFPS = 24;
++    int PRIORITY_UDFPS = 25;
+ 
+     @IntDef(prefix = { "PRIORITY_" }, value = {
+             PRIORITY_DEFAULT_RENDER_FRAME_RATE,
+@@ -182,6 +186,7 @@ interface Vote {
+             PRIORITY_LOW_POWER_MODE_RENDER_RATE,
+             PRIORITY_FLICKER_REFRESH_RATE_SWITCH,
+             PRIORITY_SKIN_TEMPERATURE,
++            PRIORITY_DOZE_REFRESH_RATE,
+             PRIORITY_PROXIMITY,
+             PRIORITY_UDFPS
+     })
+@@ -328,6 +333,8 @@ interface Vote {
+                 return "PRIORITY_LOW_POWER_MODE_RENDER_RATE";
+             case PRIORITY_SKIN_TEMPERATURE:
+                 return "PRIORITY_SKIN_TEMPERATURE";
++            case PRIORITY_DOZE_REFRESH_RATE:
++                return "PRIORITY_DOZE_REFRESH_RATE";
+             case PRIORITY_UDFPS:
+                 return "PRIORITY_UDFPS";
+             case PRIORITY_USER_SETTING_MIN_RENDER_FRAME_RATE:
+-- 
+2.43.0
+

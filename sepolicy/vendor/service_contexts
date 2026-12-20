@@ -9,3 +9,6 @@ vendor.xiaomi.hardware.fx.tunnel.IMiFxTunnel/default u:object_r:vendor_hal_finge
 
 # Sensors
 vendor.xiaomi.sensor.citsensorservice.ICitSensorService/default u:object_r:vendor_hal_citsensorservice_xiaomi_service:s0
+
+# DisplayFeature
+vendor.xiaomi.hardware.displayfeature_aidl.IDisplayFeature/default u:object_r:vendor_hal_displayfeature_xiaomi_service:s0

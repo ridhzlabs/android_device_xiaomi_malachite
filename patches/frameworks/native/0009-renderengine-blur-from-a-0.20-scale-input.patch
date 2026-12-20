@@ -1,0 +1,31 @@
+From 18be618e0beb33fd805dd5a7429e65d7c25fffc7 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmai.com>
+Date: Wed, 9 Dec 2026 19:23:28 +0530
+Subject: [PATCH 8/8] renderengine: blur from a 0.20 scale input
+
+Penguin's KawaseDualFilterV2 downsamples the blur input to 0.25 of the
+display. 0.20 draws 36% fewer pixels in the first pass, which helps
+Mali GPUs on the blurred shade. The blur looks slightly softer.
+
+Based on Lunaris' blur tuning, as imported for rodin
+(Digimend-X-Rodin android_device_xiaomi_rodin 3eb8812).
+---
+ libs/renderengine/skia/filters/BlurFilter.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libs/renderengine/skia/filters/BlurFilter.h b/libs/renderengine/skia/filters/BlurFilter.h
+index 74b83a0..d3ac687 100644
+--- a/libs/renderengine/skia/filters/BlurFilter.h
++++ b/libs/renderengine/skia/filters/BlurFilter.h
+@@ -33,7 +33,7 @@ namespace skia {
+ class BlurFilter {
+ public:
+     // Downsample FBO to improve performance
+-    static constexpr float kInputScale = 0.25f;
++    static constexpr float kInputScale = 0.20f;
+     // Downsample scale factor used to improve performance
+     static constexpr float kInverseInputScale = 1.0f / kInputScale;
+ 
+-- 
+2.43.0
+

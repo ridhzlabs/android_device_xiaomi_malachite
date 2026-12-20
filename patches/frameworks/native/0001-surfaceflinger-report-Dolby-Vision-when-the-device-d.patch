@@ -1,0 +1,54 @@
+From eb68ea804cae5215a87aeed560025003a96463b3 Mon Sep 17 00:00:00 2001
+From: Noam <noamtu123@users.noreply.github.com>
+Date: Sat, 25 Nov 2023 08:15:28 -0500
+Subject: [PATCH 09/11] surfaceflinger: report Dolby Vision when the device
+ decodes it
+
+MediaTek's composer lists only the HDR formats the panel takes, so apps
+never see Dolby Vision even with a Dolby Vision decoder installed. With
+ro.surface_flinger.has_dolby_vision=true, add it to the primary
+display's HDR capabilities (and so to every mode's supported HDR types).
+
+(cherry picked from commit 7a765857a18a1bc8cc1b210206c41b74f4817078)
+---
+ services/surfaceflinger/SurfaceFlinger.cpp | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
+index 5c4e9e9d86..5648603993 100644
+--- a/services/surfaceflinger/SurfaceFlinger.cpp
++++ b/services/surfaceflinger/SurfaceFlinger.cpp
+@@ -349,6 +349,20 @@ void filterHdrTypes(const std::vector<ui::Hdr>& displayHdrTypes, ui::DisplayMode
+     }
+ }
+ 
++// Some devices decode Dolby Vision into frames the panel shows as ordinary HDR,
++// so their composer never reports it. They set this property with the decoder.
++void addDolbyVisionIfDecoded(HdrCapabilities& capabilities) {
++    if (!base::GetBoolProperty("ro.surface_flinger.has_dolby_vision"s, false) ||
++        contains(capabilities.getSupportedHdrTypes(), ui::Hdr::DOLBY_VISION)) {
++        return;
++    }
++    std::vector<ui::Hdr> types = capabilities.getSupportedHdrTypes();
++    types.push_back(ui::Hdr::DOLBY_VISION);
++    capabilities = HdrCapabilities(types, capabilities.getDesiredMaxLuminance(),
++                                   capabilities.getDesiredMaxAverageLuminance(),
++                                   capabilities.getDesiredMinLuminance());
++}
++
+ HdrCapabilities filterOut4k30(const HdrCapabilities& displayHdrCapabilities) {
+     std::vector<ui::Hdr> hdrTypes;
+     for (ui::Hdr type : displayHdrCapabilities.getSupportedHdrTypes()) {
+@@ -4786,6 +4800,9 @@ sp<DisplayDevice> SurfaceFlinger::setupNewDisplayDeviceInternal(
+     if (const auto id = compositionDisplay->getDisplayIdVariant().and_then(
+                 asHalDisplayId<DisplayIdVariant>)) {
+         getHwComposer().getHdrCapabilities(*id, &creationArgs.hdrCapabilities);
++        if (creationArgs.isPrimary) {
++            addDolbyVisionIfDecoded(creationArgs.hdrCapabilities);
++        }
+         creationArgs.supportedPerFrameMetadata = getHwComposer().getSupportedPerFrameMetadata(*id);
+     }
+ 
+-- 
+2.43.0
+

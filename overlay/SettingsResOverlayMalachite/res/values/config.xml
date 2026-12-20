@@ -34,6 +34,7 @@
 
     <!-- Names for config_availableColorModes in the framework overlay (PQ table names). -->
     <string-array name="config_color_mode_options_strings" translatable="false">
+        <item>Xiaomi smart (stock)</item>
         <item>Xiaomi native D65</item>
         <item>Xiaomi GM1</item>
         <item>Xiaomi GM2</item>
@@ -41,6 +42,7 @@
         <item>Xiaomi expert sRGB</item>
     </string-array>
     <integer-array name="config_color_mode_options_values" translatable="false">
+        <item>258</item>
         <item>273</item>
         <item>263</item>
         <item>264</item>

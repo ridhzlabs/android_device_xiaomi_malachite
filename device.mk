@@ -530,11 +530,17 @@ PRODUCT_FS_COMPRESSION := 1
 
 # Vibrator
 $(call soong_config_set, vibrator, vibratortargets, vibratoraidlV2target)
+# Stock's DTBO plays effect ids below vib_effect_id_boundary (10) from RAM.
+$(call soong_config_set, qti_vibrator, max_ram_effect, 9)
+# CLICK's own RAM waveform is too weak to feel (launcher, recents); stock's
+# recents feedback feels like HEAVY_CLICK (5), tested on the phone.
+$(call soong_config_set, qti_vibrator, click_ram_effect, 5)
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.impl \
     vendor.qti.hardware.vibrator.service
 
 PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/vibrator/haptic_feedback_customization.xml:$(TARGET_COPY_OUT_VENDOR)/etc/haptic_feedback_customization.xml \
     vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
 
 # WiFi
@@ -585,3 +591,25 @@ endif
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/malachite/malachite-vendor.mk)
+$(call inherit-product-if-exists, vendor/malachite-extras/malachite-extras.mk)
+
+
+# MTK blob dependencies (hwcomposer, audio HAL and others need libaedv)
+PRODUCT_PACKAGES += \
+    libaedv \
+    libaudio_aidl_conversion_common_ndk.vendor
+PRODUCT_SOONG_NAMESPACES += hardware/mediatek/libaedv
+
+# MTK IMS allowlist + config from the blobs (installed to /system next to ImsService)
+PRODUCT_PACKAGES += \
+    privapp-permissions-com.mediatek.ims.xml \
+    com.mediatek.ims.config.xml
+
+# OTA: point the updater at FMIUI/FMIUI-shinkai-ota
+PRODUCT_PACKAGES += UpdaterOverlayMalachite
+
+# TypeFx: typing animations and deletion particles in every text field, loaded from the
+# installed (updatable, presigned) TypeFx app
+PRODUCT_PACKAGES += \
+    TypeFx \
+    typefx-host

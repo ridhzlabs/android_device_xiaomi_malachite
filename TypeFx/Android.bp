@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2026 The Shinkai Project
+// SPDX-License-Identifier: Apache-2.0
+//
+// TypeFx (Jeyemz, MIT License, see LICENSE, github.com/UrboiiJeyem/TypeFx): typing animations
+// and deletion particles in every text field. The release APK is shipped as released, with its
+// author's signature, so users can update it from the GitHub releases; the framework loads the
+// effects from wherever it is installed (patches/frameworks/base, config_typeFxPackage and
+// config_typeFxCertificates in the framework overlay).
+
+// TypeFx-v3.0.apk from the v3.0 release (io.github.urboiijeyem.typefx, versionCode 3).
+android_app_import {
+    name: "TypeFx",
+    apk: "TypeFx.apk",
+    presigned: true,
+    preprocessed: true,
+    system_ext_specific: true,
+}
+
+// The libxposed API (Apache-2.0) plus the host that loads the module and runs its hooks at the
+// framework's hook points. Not on the boot class path: the framework loads it in app processes
+// that draw text while TypeFx is installed.
+java_library {
+    name: "typefx-host",
+    srcs: ["host/src/**/*.java"],
+    platform_apis: true,
+    system_ext_specific: true,
+    installable: true,
+}

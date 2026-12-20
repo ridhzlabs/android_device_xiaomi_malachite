@@ -1,0 +1,49 @@
+From 226a4e9ff03b117fabe8295f4518ad49d03b05db Mon Sep 17 00:00:00 2001
+From: Noam <noamtu123@users.noreply.github.com>
+Date: Thu, 5 Nov 2026 19:15:19 +0200
+Subject: [PATCH 1/8] surfaceflinger: do not blur over protected layers
+
+A blur behind the notification shade forces every layer below it into
+client composition, so a DRM video goes through RenderEngine in
+protected mode. On this Mali GPU that job can stop finishing: the GPU
+stays in protected mode, every other GPU client stalls, the driver
+resets the GPU and SystemUI hits ANRs (Netflix with the shade open).
+
+Treat protected layers like sideband streams: keep them on the HWC and
+skip the blur for that frame. The shade then shows without blur while
+protected video is on screen.
+---
+ .../surfaceflinger/CompositionEngine/src/Output.cpp    | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/services/surfaceflinger/CompositionEngine/src/Output.cpp b/services/surfaceflinger/CompositionEngine/src/Output.cpp
+index 28250e0..655f86a 100644
+--- a/services/surfaceflinger/CompositionEngine/src/Output.cpp
++++ b/services/surfaceflinger/CompositionEngine/src/Output.cpp
+@@ -1018,9 +1018,10 @@ compositionengine::OutputLayer* Output::findLayerRequestingBackgroundComposition
+             return nullptr;
+         }
+ 
+-        // If RenderEngine cannot render protected content, we cannot blur.
+-        if (compState->hasProtectedContent &&
+-            !getCompositionEngine().getRenderEngine().supportsProtectedContent()) {
++        // Blurring protected content forces it through RenderEngine in protected mode, which
++        // can hang the GPU and stall every other client. Leave such layers on the HWC and skip
++        // the blur, as for sideband streams.
++        if (compState->hasProtectedContent) {
+             return nullptr;
+         }
+         if (compState->isOpaque) {
+@@ -1589,7 +1590,8 @@ std::vector<LayerFE::LayerSettings> Output::generateClientCompositionRequests(
+             continue;
+         }
+ 
+-        disableBlursWholesale |= layerFEState->sidebandStream != nullptr;
++        disableBlursWholesale |=
++                layerFEState->sidebandStream != nullptr || layerFEState->hasProtectedContent;
+         bool disableBlurForLayer = layer->getState().ignoreBlur || disableBlursWholesale;
+ 
+         const bool clientComposition = layer->requiresClientComposition();
+-- 
+2.43.0
+

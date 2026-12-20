@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!--
+     Haptic feedback that plays the same waveform as stock HyperOS. Stock's
+     framework picks a waveform per action from sys.haptic.<action>=<id>,<strength>
+     (vendor build.prop); the ids are the vibrator HAL effect ids, which the
+     haptics drivers play from RAM (id + 1, below vib_effect_id_boundary 10).
+     Only actions with a clear AOSP counterpart are mapped; the rest keep the
+     AOSP default. Stock's per-action strength has no equivalent here.
+-->
+<haptic-feedback-constants>
+    <!-- LONG_PRESS: sys.haptic.long.press=0,1 -->
+    <constant id="0">
+        <vibration-effect>
+            <predefined-effect name="click" />
+        </vibration-effect>
+    </constant>
+    <!-- KEYBOARD_TAP: sys.haptic.keyboard=7,2 -->
+    <constant id="3">
+        <vibration-effect>
+            <predefined-effect name="ringtone_2" />
+        </vibration-effect>
+    </constant>
+    <!-- TOGGLE_ON: sys.haptic.switch=9,2 -->
+    <constant id="21">
+        <vibration-effect>
+            <predefined-effect name="ringtone_4" />
+        </vibration-effect>
+    </constant>
+    <!-- TOGGLE_OFF: sys.haptic.switch=9,2 -->
+    <constant id="22">
+        <vibration-effect>
+            <predefined-effect name="ringtone_4" />
+        </vibration-effect>
+    </constant>
+    <!-- DRAG_START: sys.haptic.pickup=2,2 -->
+    <constant id="25">
+        <vibration-effect>
+            <predefined-effect name="tick" />
+        </vibration-effect>
+    </constant>
+    <!-- BIOMETRIC_CONFIRM: stock plays 210_FingerprintUnlock_RTP.bin, one strong
+         ~15 ms pulse; heavy_click is the closest RAM waveform. -->
+    <constant id="10004">
+        <vibration-effect>
+            <predefined-effect name="heavy_click" />
+        </vibration-effect>
+    </constant>
+    <!-- BIOMETRIC_REJECT: stock plays 76_UnlockFailed_RTP.bin, five full-strength
+         bursts starting at 4, 78, 126, 200 and 258 ms. Same starts here; each burst is
+         12 ms instead of 8 because a constant drive needs ~2 LRA cycles to be felt. -->
+    <constant id="10005">
+        <vibration-effect>
+            <waveform-effect>
+                <waveform-entry durationMs="12" amplitude="255" />
+                <waveform-entry durationMs="62" amplitude="0" />
+                <waveform-entry durationMs="12" amplitude="255" />
+                <waveform-entry durationMs="36" amplitude="0" />
+                <waveform-entry durationMs="12" amplitude="255" />
+                <waveform-entry durationMs="62" amplitude="0" />
+                <waveform-entry durationMs="12" amplitude="255" />
+                <waveform-entry durationMs="46" amplitude="0" />
+                <waveform-entry durationMs="12" amplitude="255" />
+            </waveform-effect>
+        </vibration-effect>
+    </constant>
+</haptic-feedback-constants>

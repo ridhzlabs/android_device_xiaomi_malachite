@@ -3,3 +3,9 @@ ro.surface_flinger.has_dolby_vision u:object_r:surfaceflinger_prop:s0 exact bool
 
 # Source ID, see source_id.te.
 ro.malachite.source.    u:object_r:malachite_source_prop:s0 prefix string
+
+# Low light fingerprint unlock switch, see fingerprint.te.
+persist.sys.malachite.fp_lowlight u:object_r:malachite_fp_lowlight_prop:s0 exact bool
+
+# Boost charging switch, see fingerprint.te.
+persist.sys.malachite.boost_charge u:object_r:malachite_boost_charge_prop:s0 exact bool

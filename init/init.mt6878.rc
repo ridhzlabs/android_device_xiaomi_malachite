@@ -61,6 +61,13 @@ on init
     write /proc/sys/net/ipv4/tcp_rmem "2097152 4194304 8388608"
     write /proc/sys/net/ipv4/tcp_wmem "262144 524288 8388608"
 
+    # TCP tuning from stock vendor/etc/init/networksetting.rc (OS2.0.208 and
+    # OS3.0.306). Its "bic" congestion control is not in this GKI kernel and
+    # nf_conntrack_helper is only for FTP over USB tethering; both are left out.
+    write /proc/sys/net/ipv4/tcp_mtu_probing 1
+    write /sys/module/tcp_cubic/parameters/hystart 0
+    write /sys/module/tcp_cubic/parameters/initial_ssthresh 1400
+
 on charger
     chmod 0660 /dev/spm
     chown system system /dev/spm

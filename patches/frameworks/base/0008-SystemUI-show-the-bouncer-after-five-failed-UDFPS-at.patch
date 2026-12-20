@@ -1,0 +1,31 @@
+From 320b2d18024e6aa9f50dbe836b3c29202a480015 Mon Sep 17 00:00:00 2001
+From: Zoro <techbloogeratharv@gmail.com>
+Date: Sun, 20 Dec 2026 05:04:29 +0000
+Subject: [PATCH 1/2] SystemUI: show the bouncer after five failed UDFPS
+ attempts, not three
+
+Two wrong fingers and one bad press already replaced the fingerprint
+with the PIN bouncer, so testers read it as the sensor dying from the
+third try. Stock HyperOS allows five, as the fingerprint lockout does.
+---
+ .../systemui/statusbar/phone/BiometricUnlockController.java   | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/BiometricUnlockController.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/BiometricUnlockController.java
+index 68a62e06..b1e8270d 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/BiometricUnlockController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/BiometricUnlockController.java
+@@ -95,7 +95,9 @@ public class BiometricUnlockController extends KeyguardUpdateMonitorCallback imp
+     private static final long BIOMETRIC_WAKELOCK_TIMEOUT_MS = 15 * 1000;
+     private static final String BIOMETRIC_WAKE_LOCK_NAME = "wake-and-unlock:wakelock";
+     private static final UiEventLogger UI_EVENT_LOGGER = new UiEventLoggerImpl();
+-    private static final int UDFPS_ATTEMPTS_BEFORE_SHOW_BOUNCER = 3;
++    // Five, as stock HyperOS and the fingerprint lockout: with three, two wrong fingers
++    // and one bad press already replaced the fingerprint with the PIN bouncer.
++    private static final int UDFPS_ATTEMPTS_BEFORE_SHOW_BOUNCER = 5;
+ 
+     @IntDef(prefix = { "MODE_" }, value = {
+             MODE_NONE,
+-- 
+2.43.0
+
