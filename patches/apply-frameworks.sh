@@ -8,7 +8,7 @@ for T in frameworks/base frameworks/native packages/apps/Settings; do
     git -C "$T" log --format=%s -500 | grep -qF -- "$S" && continue
     if ! git -C "$T" -c user.name=malachite -c user.email=malachite@localhost am -q "$PWD/$F" >/dev/null 2>&1; then
       git -C "$T" am --abort >/dev/null 2>&1
-      echo "malachite-patch-failed: $F does not apply to $T"; exit 0
+      echo "malachite-patch-skipped: $F does not apply to $T"
     fi
   done
 done
