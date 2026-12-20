@@ -733,12 +733,4 @@
          Google services. Aperture stays installed for this only; its camera entries
          are disabled in sysconfig/aperture-qr-scanner.xml. -->
     <string name="config_defaultQrCodeComponent" translatable="false">org.lineageos.aperture/.QrScannerActivity</string>
-
-    <!-- TypeFx: the presigned TypeFx app (device/xiaomi/malachite/TypeFx) whose effects
-         the framework loads in every app. Its GitHub releases are signed with this
-         certificate (SHA-256 of v1.0, v2.0 and v3.0); updates must keep it. -->
-    <string name="config_typeFxPackage" translatable="false">io.github.urboiijeyem.typefx</string>
-    <string-array name="config_typeFxCertificates" translatable="false">
-        <item>989fd636c2f9bbb4b42328b7386d850616d71c111c8f3bdf12f1d7093acff876</item>
-    </string-array>
 </resources>

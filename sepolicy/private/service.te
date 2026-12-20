@@ -1,6 +1,0 @@
-# SPDX-FileCopyrightText: 2026 The Shinkai Project
-# SPDX-License-Identifier: Apache-2.0
-
-# TypeFx: system_server publishes it; every app looks it up to find the verified
-# TypeFx module and the TypeFx app saves its settings through it.
-type typefx_service, app_api_service, system_server_service, service_manager_type;
