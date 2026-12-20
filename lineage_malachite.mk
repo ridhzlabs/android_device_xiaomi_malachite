@@ -13,6 +13,10 @@ $(call inherit-product, device/xiaomi/malachite/device.mk)
 # The local signing script writes this path; Evolution X loads evolution-priv.
 $(call inherit-product-if-exists, vendor/lineage-priv/keys/keys.mk)
 
+# One private key set signs every APK, APEX, OTA and recovery image.
+PRODUCT_DEFAULT_DEV_CERTIFICATE := vendor/lineage-priv/keys/releasekey
+PRODUCT_EXTRA_RECOVERY_KEYS := vendor/lineage-priv/keys/releasekey
+
 # Inherit some common LineageOS stuff. On evolutionx-24.0,
 # vendor/lineage is Evolution X's vendor tree, so this builds Evolution X.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
