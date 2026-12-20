@@ -593,11 +593,6 @@ endif
 $(call inherit-product, vendor/xiaomi/malachite/malachite-vendor.mk)
 $(call inherit-product-if-exists, vendor/malachite-extras/malachite-extras.mk)
 
-# Android 17 builds the HIDL light interface for system only; the vendor CIT
-# factory service links its own copy from the FMIUI extras namespace.
-PRODUCT_SOONG_NAMESPACES += vendor/malachite-extras/factory/light
-PRODUCT_PACKAGES += android.hardware.light@2.0_mx
-
 
 # MTK blob dependencies (hwcomposer, audio HAL and others need libaedv)
 PRODUCT_PACKAGES += \
